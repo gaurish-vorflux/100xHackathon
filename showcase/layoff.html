@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laid Off Simulator · Helixar Mail</title>
+<style>
+@font-face{font-family:DM;src:url(/kundli/assets/dm-sans.woff2)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 DM,system-ui,sans-serif;color:#202136;background:#e5e5f1}
+button,input{font:inherit}
+button{border:none;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #8173ff;outline-offset:3px}
+#mail{display:flex;flex-direction:column;min-height:100svh;background:linear-gradient(130deg,#edeefb,#dddeef 57%,#eeeffb)}
+header,.brand,.employee,aside h2,.from,.invite,.when,#join,.actions,footer button{display:flex;align-items:center}
+header{padding:17px 3vw;color:#232449;justify-content:space-between;gap:15px}
+.brand{font-size:23px;font-weight:760;letter-spacing:-1px;gap:10px}
+.brand svg{height:32px;color:#6552dd}
+.employee{gap:14px;font-size:14px;font-weight:560}
+.employee img,.from img,.from canvas{width:38px;height:38px;border-radius:50%;object-fit:cover}
+main{flex:1;display:grid;grid-template-columns:clamp(285px,27vw,392px) minmax(0,1fr);margin:0 1.6vw 1.6vw;border:1px solid #cccedf;background:#fff;border-radius:18px;box-shadow:0 5px 17px #32305b09}
+aside{border-right:1px solid #e1e2ef;border-radius:18px 0 0 18px;background:#f7f8fd;padding:26px 14px;display:flex;flex-direction:column;gap:7px}
+h2{margin:0 10px 8px;font-size:24px;font-weight:700;letter-spacing:-.8px;gap:10px}
+h2 small{font-size:13px;background:#e8e8f3;padding:1px 7px;border-radius:6px;color:#555676;letter-spacing:0}
+.msg{padding:17px 15px;text-align:left;background:transparent;border-radius:13px;font-size:14px;display:grid;grid-template-columns:1fr auto;gap:3px 8px}
+.msg b{font-size:15px;font-weight:690}
+.msg time{font-size:12px;color:#676b84;align-self:center}
+.msg span,.msg small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;grid-column:1/-1}
+.msg span{font-weight:570;color:#363851}
+.msg small{font-size:13px;color:#6b6b82}
+.msg:hover{background:#edeef9}
+.msg[aria-pressed=true]{background:#e2e0ff;color:#342d84}
+.msg[aria-pressed=true] b::before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#6352d7}
+aside p{margin:auto 10px 0;color:#646680;font-size:13px;padding-top:20px}
+article{width:100%;max-width:940px;justify-self:center;align-self:center;padding:clamp(22px,3.4vw,58px) clamp(26px,5vw,72px)}
+h1{font-size:clamp(31px,3.3vw,54px);line-height:1.1;font-weight:680;letter-spacing:-.036em;margin:0 0 22px;text-wrap:balance}
+.from{gap:14px;padding:0 0 20px;border-bottom:1px solid #e5e5ef;font-size:15px}
+.from canvas,.from .avatar{width:46px;height:46px;flex-shrink:0}
+.avatar{border-radius:50%;background:#f1d5b1;color:#603711;display:grid;place-content:center;font-weight:680}
+.from small{color:#6b6b82;display:block;font-size:13px}
+.from time{margin-left:auto;font-size:13px;color:#6b6b82;white-space:nowrap}
+.copy{font-size:clamp(16px,1.35vw,20px);line-height:1.48;color:#373746;margin:20px 0 24px;max-width:65ch}
+.copy p{margin:0 0 10px}
+.invite{background:#20203c;position:relative;color:white;isolation:isolate;padding:24px 28px;border-radius:16px;overflow:hidden;justify-content:space-between;gap:12px}
+.invite>svg{height:170%;position:absolute;right:-6%;top:-32%;opacity:.75;z-index:-1}
+.when{font-size:14px;gap:7px;color:#e3dcff}
+svg.icon{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.invite b{font-size:23px;font-weight:620;line-height:1.25;letter-spacing:-.5px;display:block;margin-bottom:9px}
+#join{font-size:17px;font-weight:700;background:#d5ceff;color:#211a40;border-radius:10px;padding:14px 23px;gap:9px;white-space:nowrap}
+#join:hover{background:#efeaff}
+label{display:flex;align-items:center;gap:8px;margin-top:17px;cursor:pointer;font-size:14px;color:#58596f}
+input{width:17px;height:17px;accent-color:#6651db}
+#back{font-weight:630;background:#6651db;color:white;padding:12px 20px;border-radius:10px}
+#back:hover{background:#553ec1}
+footer{background:#12131c;position:fixed;inset:0;display:flex;justify-content:center;align-items:flex-end;color:white}
+.actions{gap:10px;height:80px;justify-content:center}
+footer button{height:46px;padding:0 19px;color:#f3f3ff;background:#333444;gap:8px;font-size:15px;font-weight:600;border-radius:28px}
+footer button:disabled{opacity:.55;cursor:default}
+footer button:hover:not(:disabled){filter:brightness(1.2)}
+#leave{background:#c62c4c}
+#mute{width:46px;padding:0;justify-content:center}
+#mute[aria-pressed=true]{background:#d5ceff;color:#1f1c35}
+#mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
+#phase{position:absolute;left:26px;bottom:29px;color:#cecadc;font-size:14px}
+#phase::before{content:'';width:8px;height:8px;background:#7ee4c1;display:inline-block;border-radius:50%;margin-right:8px}
+@media(max-width:960px){.invite{padding:19px;flex-wrap:wrap}.invite b{font-size:20px}#join{font-size:16px;padding:12px 18px}#phase{display:none}}
+@media(max-width:760px){
+  header{padding:13px 18px}.brand{font-size:18px;gap:6px}.brand svg{width:25px}.employee{font-size:12px;gap:7px}.employee img{width:30px;height:30px}
+  main{display:flex;flex-direction:column-reverse;justify-content:flex-end;margin:0 10px 12px;border-radius:15px}
+  aside{border:none;border-top:1px solid #e1e2ef;padding:15px 10px;border-radius:0 0 15px 15px;gap:3px}
+  h2{font-size:18px}h1{font-size:30px;margin-bottom:15px}
+  article{padding:25px 20px}.from{padding-bottom:14px;gap:10px}.from b{font-size:14px}.from small,.from time{font-size:12px}
+  .from canvas,.from .avatar{width:38px;height:38px}
+  .copy{margin:14px 0 20px}.invite{padding:18px}#join{width:100%;justify-content:center}
+  label{font-size:13px;line-height:1.3}input{flex-shrink:0}.msg{padding:12px}.msg small{display:none}
+  footer button{padding:0 11px;font-size:14px}.actions{gap:6px}.invite>svg{opacity:.42;right:-28%}
+}
+@media(max-width:420px){.employee img,.from time{display:none}.employee{font-size:11px}.copy{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="mail">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 36" fill="currentColor" aria-hidden="true"><path d="M1 32 11 4h10L11 32Zm21 0L32 4h10L32 32Z"/><path d="m16 13 16 0-4 10H12Z"/></svg>
+      Helixar Mail
+    </div>
+    <div class="employee">Friday, 6 April 2035 <img src="/showcase/guest.webp" alt="Guest"></div>
+  </header>
+  <main>
+    <aside>
+      <h2>Inbox <small>4</small></h2>
+      <button class="msg" aria-pressed="true">
+        <b>AURA · Helixar HR</b><time>4:59 PM</time>
+        <span>Quick sync about your role</span><small>Your attendance is mandatory…</small>
+      </button>
+      <button class="msg" aria-pressed="false">
+        <b>IT support</b><time>4:58 PM</time>
+        <span>Your laptop has a new owner</span><small>Leave it on the desk, charger included.</small>
+      </button>
+      <button class="msg" aria-pressed="false">
+        <b>Facilities</b><time>4:52 PM</time>
+        <span>Desk 4471 is now a charging port</span><small>Take your mug and your money plant.</small>
+      </button>
+      <button class="msg" aria-pressed="false">
+        <b>Chief People Officer</b><time>9:00 AM</time>
+        <span>Our people come first</span><small>Thanks for another record quarter!</small>
+      </button>
+      <p>Laid Off Simulator · Fictional inbox</p>
+    </aside>
+    <article>
+      <h1>Quick sync about your role</h1>
+      <div class="from">
+        <canvas width="640" height="480" aria-label="AURA"></canvas>
+        <span class="avatar" hidden></span>
+        <div><b>AURA · Helixar HR</b><small>To you</small></div>
+        <time>4:59 PM</time>
+      </div>
+      <div id="invitation">
+        <div class="copy">
+          <p>Hi,</p>
+          <p>We’ve finished rolling out AI agents across Helixar. Let’s take five minutes to discuss what that means for your role.</p>
+          <p>Your attendance is mandatory. Your manager has already been deactivated.</p>
+        </div>
+        <div class="invite">
+          <svg aria-hidden="true" viewBox="0 0 260 200" fill="none" stroke="#8276db" stroke-width="1.5"><g id="orbits"></g></svg>
+          <div>
+            <b>1:1 with AURA</b>
+            <div class="when"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Today, 5:00 – 5:05 PM</div>
+          </div>
+          <button id="join"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 7-4v12l-7-4"/></svg><span>Join call</span></button>
+        </div>
+        <label><input type="checkbox" id="camera"> Use my camera instead of the guest portrait</label>
+      </div>
+      <div id="other" hidden>
+        <div class="copy"></div>
+        <button id="back">Open HR invite</button>
+      </div>
+    </article>
+  </main>
+</div>
+<footer hidden>
+  <div id="phase" role="status"></div>
+  <div class="actions">
+    <button id="mute" aria-label="Mute audio" aria-pressed="false" title="Mute audio">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg>
+    </button>
+    <button id="skip"><span>Skip line</span><svg class="icon" viewBox="0 0 24 24"><path d="M5 5v14l10-7ZM19 5v14"/></svg></button>
+    <button id="leave"><svg class="icon" viewBox="0 0 24 24"><path d="M2 13Q12 3 22 13l-2 4-5-2v-3q-3-1-6 0v3l-5 2z"/></svg>Leave call</button>
+  </div>
+</footer>
+<script src="/laid-off-simulator/content.js" data-practice></script>
+<script>
+const $ = selector => document.querySelector(selector);
+const messages = [...document.querySelectorAll('.msg')];
+const bodies = [
+  '',
+  'Leave it on the desk, charger included. Your replacement has already memorized your keyboard shortcuts.',
+  'Take your mug and your money plant. Our newest hire needs a grounded outlet and a little more airflow.',
+  'Thanks for another record quarter! We couldn’t have done it without you. We’ll find out next quarter.'
+];
+Helixar.drawOfficer($('canvas').getContext('2d'),1,'idle',0,false);
+for (let i=0; i<22; i++) {
+  const oval = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  for (const [key,value] of Object.entries({cx:130,cy:100,rx:55+i,ry:118-i*3,transform:'rotate('+i*6+' 130 100)'})) {
+    oval.setAttribute(key,value);
+  }
+  $('#orbits').append(oval);
+}
+
+function openMessage(index) {
+  const message = messages[index];
+  messages.forEach((btn,i) => btn.setAttribute('aria-pressed',i===index));
+  const sender = message.querySelector('b').textContent;
+  $('h1').textContent = message.querySelector('span').textContent;
+  $('.from b').textContent = sender;
+  $('.from time').textContent = message.querySelector('time').textContent;
+  $('canvas').hidden = index !== 0;
+  $('.avatar').hidden = index === 0;
+  $('.avatar').textContent = sender.charAt(0);
+  $('#invitation').hidden = index !== 0;
+  $('#other').hidden = index === 0;
+  $('#other .copy').textContent = bodies[index];
+  window.scrollTo(0,0);
+}
+messages.forEach((message,i) => message.onclick = () => openMessage(i));
+$('#back').onclick = () => { openMessage(0); $('#join').focus(); };
+$('#join').onclick = () => {
+  $('#mail').hidden = true;
+  $('footer').hidden = false;
+  window.scrollTo(0,0);
+  Helixar.join($('#camera').checked);
+  Helixar.mute($('#mute').getAttribute('aria-pressed')==='true');
+  $('#skip').focus();
+};
+$('#mute').onclick = () => {
+  const muted = $('#mute').getAttribute('aria-pressed') !== 'true';
+  $('#mute').setAttribute('aria-pressed',muted);
+  $('#mute').title = muted ? 'Unmute audio' : 'Mute audio';
+  Helixar.mute(muted);
+};
+$('#leave').onclick = Helixar.stop;
+$('#skip').onclick = Helixar.skip;
+window.addEventListener('helixar', ({ detail:phase }) => {
+  if (phase === 'ended') {
+    $('#mail').hidden = false;
+    $('footer').hidden = true;
+    $('#join span').textContent = 'Replay call';
+    $('#join').focus();
+    return;
+  }
+  const labels = {
+    monologue:'You and AURA', negotiating:'Under review', choice:'Your response', thinking:'Processing',
+    jail:'Resignation on hold', stuck:'Notice period'
+  };
+  $('#phase').textContent = labels[phase];
+  $('#skip').disabled = phase === 'choice';
+  $('#skip span').textContent = phase === 'stuck' ? 'Skip day' : 'Skip line';
+});
+</script>
+</body>
+</html>

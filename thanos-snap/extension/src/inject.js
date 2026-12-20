@@ -283,6 +283,23 @@
     return disguise(generator, raw, { count: 0 });
   }
 
+  // The local showcase supplies its own video track instead of intercepting a call.
+  if (document.currentScript?.hasAttribute('data-practice')) {
+    base = new URL('../', document.currentScript.src).href;
+    ns.practice = {
+      async start(track, useGesture) {
+        config.gesture = useGesture;
+        scene = null;
+        await loadVision();
+        if (!vision) throw new Error('The local gesture models could not load.');
+        return process(track);
+      },
+      command,
+      get phase() { return state.phase; },
+    };
+    return;
+  }
+
   const original = MediaDevices.prototype.getUserMedia;
   MediaDevices.prototype.getUserMedia = async function getUserMedia(constraints) {
     const stream = await original.call(this, constraints);

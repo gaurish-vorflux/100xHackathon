@@ -9,32 +9,37 @@
     :host { all: initial; }
     * { box-sizing: border-box; font: 13px/1.2 -apple-system, system-ui, sans-serif; color: #fff; }
     button { cursor: pointer; border: 0; background: none; }
-    .glass { background: rgba(12, 12, 14, .55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    .glass { background: rgba(28, 15, 22, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255,255,255,.12); }
     .corner { position: fixed; right: 18px; bottom: 18px; display: flex; gap: 2px; padding: 4px; border-radius: 999px;
       z-index: 2147483646; transition: opacity .4s; }
     .corner.idle { opacity: 0; }
     .corner button { padding: 9px 14px; border-radius: 999px; }
     .corner button:hover { background: rgba(255,255,255,.14); }
-    .fire { font-weight: 600; }
+    .fire { font-weight:700; color:#ffce74; }
+    button:focus-visible { outline:2px solid #ffce74; outline-offset:-1px; }
+    .corner.idle:focus-within { opacity:1; }
     .fire::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%;
       background: #ff3b4e; }
-    aside { position: fixed; top: 12px; right: 12px; bottom: 12px; width: 250px; border-radius: 16px; padding: 12px;
+    aside { position: fixed; top: 12px; right: 12px; bottom: 12px; width:min(300px,calc(100vw - 24px)); border-radius: 16px; padding: 12px;
       display: flex; flex-direction: column; gap: 2px; overflow: auto; z-index: 2147483647;
       transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform .25s, visibility .25s; }
     aside.open { transform: none; visibility: visible; }
     .row { display: flex; align-items: center; gap: 2px; border-radius: 9px; }
     .row:hover { background: rgba(255,255,255,.1); }
-    .row.chosen { background: rgba(255,59,78,.28); }
+    .row.chosen { background: rgba(255,184,75,.19); }
     .pick { flex: 1; display: flex; align-items: center; gap: 10px; padding: 9px 8px; text-align: left; }
-    kbd { min-width: 18px; text-align: center; opacity: .5; font-size: 11px; }
-    .note { padding: 7px 9px; opacity: .35; }
+    kbd { width:22px; padding:3px 0; border:1px solid #fff3; border-radius:5px; color:#ffce74; text-align:center; font-weight:600; font-size:12px; }
+    .pick span { font-size:14px; font-weight:600; }
+    .chosen .pick span { color:#ffce74; }
+    .note { padding:7px 9px; font-size:17px; opacity:.68; }
     .note.has { opacity: 1; color: #ffd75e; }
-    h2 { margin: 2px 8px 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+    h2 { margin: 2px 8px 8px; color:#ffce74; font:600 23px Georgia,serif; letter-spacing:-.04em; }
     hr { width: 100%; border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 8px 0; }
     label { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; cursor: pointer; }
-    input[type=checkbox] { accent-color: #ff3b4e; margin: 0; }
-    .hint { margin-top: auto; padding: 8px; font-size: 11px; opacity: .5; line-height: 1.6; }
+    input[type=checkbox] { accent-color: #ffce74; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { aside, .corner { transition:none } }
+    .hint { margin-top: auto; padding: 8px; font-size: 11px; opacity: .8; line-height: 1.6; }
   `;
 
   // options: meet (Alt shortcuts), auto, onFullscreen, onChange, extras [{label, value, change}]
@@ -94,6 +99,7 @@
     const showNotes = () => {
       for (const [name, note] of Object.entries(notes)) {
         note.classList.toggle('has', SB.hasSound(name));
+        note.setAttribute('aria-label', 'Choose sound for ' + SB.EFFECTS[name].label);
         note.title = SB.hasSound(name) ? 'Your music is set. Click to change, Shift-click to remove.' : 'Add your music';
       }
     };
@@ -110,7 +116,12 @@
       showNotes();
     };
 
-    side.append(make('h2', '', 'Effects'));
+    const heading = make('h2', '', 'Saas Bahu Cam');
+    const close = button('close', '×', () => toggleSide(false), 'Close effects');
+    close.setAttribute('aria-label', 'Close effects');
+    close.style.cssText = 'float:right;font-size:22px';
+    heading.prepend(close);
+    side.append(heading);
     names.forEach((name, i) => {
       const row = make('div', 'row' + (name === selected ? ' chosen' : ''));
       const pick = button('pick', '', () => choose(name));
@@ -190,6 +201,7 @@
       'keydown',
       (event) => {
         if (event.repeat || event.metaKey || event.ctrlKey || event.altKey !== !!options.meet) return;
+        if (event.code === 'Space' && shadow.activeElement) return;
         const digit = /^(?:Digit|Numpad)(\d)$/.exec(event.code);
         if (digit) SB.trigger(names[(Number(digit[1]) + 9) % 10]);
         else if (event.code === 'KeyM') toggleSide();

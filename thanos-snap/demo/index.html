@@ -1,12 +1,45 @@
 <!doctype html>
-<meta charset="utf-8">
-<title>Thanos Snap practice room</title>
-<style>
-  body { margin: 0; background: #111; color: #eee; font: 14px system-ui; text-align: center; }
-  video { width: min(960px, 96vw); margin-top: 56px; transform: scaleX(-1); background: #000; border-radius: 12px; }
-  button { margin: 12px; padding: 10px 22px; border: 0; border-radius: 22px; background: #c5221f; color: #fff; cursor: pointer; }
-</style>
-<video autoplay playsinline muted></video>
-<div><button aria-label="Leave call">Leave call</button></div>
-<p id="status">Practice room. Snap, or press Alt+Shift+T.</p>
-<script src="demo.js"></script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Thanos Snap · Practice room</title>
+  <style>
+    * { box-sizing:border-box }
+    body { background:radial-gradient(ellipse at top right,#392051,transparent 68%),#100e19; color:#fff4e4;
+      min-height:100svh; margin:0; padding:24px; display:grid; place-items:center; font:16px/1.5 system-ui,sans-serif }
+    main { width:min(100%,1000px,calc(170vh - 336px)); min-width:min(100%,360px) }
+    header,footer { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap }
+    h1 { font:600 clamp(38px,5vw,70px)/1.1 Georgia,serif; letter-spacing:-.05em; margin:0 }
+    p { color:#d9cbe8; margin:6px 0; text-wrap:balance }
+    header span { color:#e1beff; font-weight:600 }
+    .screen { position:relative; margin:24px 0 18px; border-radius:20px; overflow:hidden; background:#08060f; aspect-ratio:16/9 }
+    video { width:100%; height:100%; transform:scaleX(-1); object-fit:cover; display:block }
+    #message { position:absolute; inset:0; background:#20162e; text-align:center; display:grid; place-content:center; padding:20px }
+    [hidden] { display:none!important }
+    button { background:#cc314d; color:#fff; padding:13px 20px; border:0; border-radius:10px; font:650 15px system-ui; cursor:pointer }
+    button:hover { filter:brightness(1.2) }
+    button:disabled { opacity:.5; cursor:default }
+    #retry { background:#dab7ff; color:#1c0e2c; margin:12px auto }
+    kbd { border-radius:6px; border:1px solid #ffffff40; padding:3px 6px; font:500 13px system-ui }
+    @media(max-width:600px) { body { padding:16px } header { gap:4px } header span { display:none } p { font-size:14px } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Thanos Snap</h1><span>Practice room</span>
+    </header>
+    <p>Face your palm toward the camera. Pinch your thumb and middle finger, hold, then snap.</p>
+    <div class="screen">
+      <video autoplay playsinline muted></video>
+      <div id="message"><div id="status" role="status">Starting your camera…</div><button id="retry" hidden>Rejoin</button></div>
+    </div>
+    <footer><p>With the extension enabled, press <kbd>Alt + Shift + T</kbd> to snap.</p>
+      <button id="leave" aria-label="Leave call" disabled>Leave call</button>
+    </footer>
+  </main>
+  <script src="demo.js"></script>
+</body>
+</html>

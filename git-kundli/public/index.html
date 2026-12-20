@@ -4,112 +4,132 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Git Kundli · Guna Milan for developers</title>
+  <link rel="icon" href="assets/seal.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header>
-    <h1>✦ Git Kundli ✦</h1>
-    <p>Guna Milan for developers. 36 gunas, matched from your commits instead of your birth time.</p>
-  </header>
-
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="octo" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="M14 5l5 5M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1z"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0q1 11 12 12-11 1-12 12Q11 13 0 12 11 11 12 0Z"/></symbol>
+  </svg>
+  <div class="sky" aria-hidden="true"></div>
   <main>
     <form id="form">
+      <img class="seal" src="assets/seal.svg" alt="">
+      <h1>Git Kundli</h1>
+      <p class="intro">Two GitHub profiles. <strong>36 gunas.</strong> One compatibility verdict.</p>
       <div class="people">
-        <fieldset data-side="a">
-          <legend class="dot-a">Person A</legend>
-          <div class="signed-out">
-            <label>GitHub username
-              <input class="username" type="text" placeholder="e.g. torvalds" autocomplete="off" spellcheck="false">
-            </label>
-            <div class="or">or include private repos</div>
-            <button type="button" class="connect">Connect with GitHub</button>
-            <label class="check"><input type="checkbox" class="private" checked> Include private repos</label>
-            <details>
-              <summary>Use a personal access token</summary>
-              <div class="row">
-                <input class="token" type="password" placeholder="github_pat_…" autocomplete="off" aria-label="Personal access token">
-                <button type="button" class="use-token">Use</button>
-              </div>
-            </details>
-          </div>
-          <div class="signed-in" hidden>
-            <img alt="" width="56" height="56">
-            <div><strong></strong><small></small></div>
-            <button type="button" class="disconnect">Disconnect</button>
-          </div>
-        </fieldset>
-
-        <div class="om" aria-hidden="true">❤</div>
-
-        <fieldset data-side="b">
-          <legend class="dot-b">Person B</legend>
-          <div class="signed-out">
-            <label>GitHub username
-              <input class="username" type="text" placeholder="e.g. gaearon" autocomplete="off" spellcheck="false">
-            </label>
-            <div class="or">or include private repos</div>
-            <button type="button" class="connect">Connect with GitHub</button>
-            <label class="check"><input type="checkbox" class="private" checked> Include private repos</label>
-            <details>
-              <summary>Use a personal access token</summary>
-              <div class="row">
-                <input class="token" type="password" placeholder="github_pat_…" autocomplete="off" aria-label="Personal access token">
-                <button type="button" class="use-token">Use</button>
-              </div>
-            </details>
-          </div>
-          <div class="signed-in" hidden>
-            <img alt="" width="56" height="56">
-            <div><strong></strong><small></small></div>
-            <button type="button" class="disconnect">Disconnect</button>
-          </div>
-        </fieldset>
+        <div class="person" data-side="a">
+  <div class="signed-out">
+    <div class="field-top"><label for="user-a">Developer 1</label><button type="button" class="access" aria-label="Connect developer 1"><svg><use href="#lock"/></svg> Connect</button></div>
+    <div class="control">
+      <img class="portrait" alt="" hidden><svg class="fallback"><use href="#octo"/></svg>
+      <input id="user-a" class="username" placeholder="GitHub username" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="status">
+      <button type="button" class="edit" aria-label="Edit developer 1"><svg><use href="#pen"/></svg></button>
+    </div>
+  </div>
+  <div class="signed-in" hidden>
+    <div class="field-top">Developer 1<button type="button" class="disconnect">Disconnect</button></div>
+    <div class="control"><img alt=""><div><strong></strong><small></small></div></div>
+  </div>
+</div>
+        <div class="heart" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 34C14 28 3 22 3 13a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 9-11 15-17 21Z"/></svg></div>
+        <div class="person" data-side="b">
+  <div class="signed-out">
+    <div class="field-top"><label for="user-b">Developer 2</label><button type="button" class="access" aria-label="Connect developer 2"><svg><use href="#lock"/></svg> Connect</button></div>
+    <div class="control">
+      <img class="portrait" alt="" hidden><svg class="fallback"><use href="#octo"/></svg>
+      <input id="user-b" class="username" placeholder="GitHub username" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="status">
+      <button type="button" class="edit" aria-label="Edit developer 2"><svg><use href="#pen"/></svg></button>
+    </div>
+  </div>
+  <div class="signed-in" hidden>
+    <div class="field-top">Developer 2<button type="button" class="disconnect">Disconnect</button></div>
+    <div class="control"><img alt=""><div><strong></strong><small></small></div></div>
+  </div>
+</div>
       </div>
-
       <div class="actions">
-        <button id="go" type="submit" class="primary">Match Kundli</button>
-        <button id="demo" type="button">Try with sample data</button>
+        <button id="go" type="submit" class="primary"><svg><use href="#star"/></svg>Match Kundli<svg><use href="#star"/></svg></button>
+        <div class="minor">
+          <button id="demo" type="button"><svg viewBox="0 0 24 24"><path d="M3 4h4c4 0 6 16 10 16h4m-4-4 4 4-4 4M3 20h4q2 0 4-5m3-7q1.5-4 3-4h4m-4-4 4 4-4 4"/></svg>Try a sample match</button>
+          <span></span>
+          <button id="guide" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3v.2"/></svg>How it works</button>
+        </div>
       </div>
       <p id="status" role="status"></p>
     </form>
-
-    <div id="result" hidden>
-      <section id="hero"></section>
-      <section><h2>Janam Kundli</h2><div id="charts-kundli" class="two"></div></section>
-      <section><h2>Ashtakoot Milan</h2><ul id="kootas"></ul></section>
-      <section><h2>When do you commit?</h2><div id="hours" class="chart"></div></section>
-      <section><h2>Which days?</h2><div id="days" class="chart"></div></section>
-      <section><h2>Language chemistry</h2><div id="languages"></div></section>
-      <section><h2>Doshas and remedies</h2><div id="doshas" class="two"></div></section>
-      <section><h2>All parameters</h2><div id="table" class="scroll"></div></section>
-    </div>
+    <section id="reading" hidden>
+      <img class="seal" src="assets/seal.svg" alt="">
+      <h2 role="status">Reading the commits…</h2>
+      <button id="cancel" type="button">Cancel</button>
+    </section>
+    <article id="result" hidden>
+      <div class="report-bar">
+        <button id="again">← New match</button>
+        <div class="wordmark"><img src="assets/seal.svg" alt="">Git Kundli</div>
+        <button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save card</button>
+      </div>
+      <nav aria-label="Match details">
+        <button data-page="verdict">Verdict</button>
+        <button data-page="breakdown">Gunas</button>
+        <button data-page="remedies">Doshas</button>
+        <button data-page="kundlis">Kundlis</button>
+        <button data-page="rhythm">Activity</button>
+        <button data-page="parameters">Stats</button>
+      </nav>
+      <section id="verdict">
+        <div id="hero"></div>
+        <h2 id="title" tabindex="-1"></h2>
+        <p id="line"></p>
+        <button id="insight"></button>
+        <p class="muted" id="source"></p>
+      </section>
+      <section id="breakdown"><h2>Ashtakoot Milan</h2><p class="muted">Eight comparisons add up to 36 gunas. Expand one to see the evidence.</p><div class="key"></div><ul id="kootas"></ul></section>
+      <section id="remedies"><h2>Doshas & remedies</h2><p class="muted">A little advice from the stars. These habits don’t affect your score.</p><div id="doshas" class="two"></div></section>
+      <section id="kundlis"><h2>Janam Kundli</h2><p class="muted">Twelve houses of GitHub activity for each developer.</p><div id="charts-kundli" class="two"></div></section>
+      <section id="rhythm"><h2>Commit chemistry</h2><div class="key"></div><h3>By hour, in each author’s local time</h3><div id="hours" class="chart"></div><h3>By weekday</h3><div id="days" class="chart"></div><h3>Languages across original repos</h3><div id="languages"></div></section>
+      <section id="parameters"><h2>Behind the match</h2><div id="table" class="scroll"></div></section>
+    </article>
   </main>
-
-  <footer>For fun only. No relationship, hiring or merge decisions should depend on this.</footer>
-
+  <dialog id="about">
+    <h2>How it works</h2>
+    <p>Guna Milan is a traditional way of matching two birth charts. Git Kundli reads GitHub activity instead.</p>
+    <p>Edit either handle or paste a profile URL. We compare experience, follows, stars, languages, commit messages, timing, weekly rhythm and building style.</p>
+    <p>18 out of 36 is workable, 25 is good and 33 is excellent. Missing signals get half points. The doshas are just for laughs.</p>
+    <p class="muted">The prefilled pair uses saved public data. The sample pair is fictional. Both work offline. For entertainment only.</p>
+    <form method="dialog"><button class="primary">Got it</button></form>
+  </dialog>
+  <dialog id="account">
+    <h2>Connect developer <span id="who"></span></h2>
+    <p>Public profiles work without signing in. Connect to include more repositories.</p>
+    <button class="connect primary"><svg><use href="#octo"/></svg>Connect with GitHub</button>
+    <label class="check"><input type="checkbox" class="private"> Include private repositories</label>
+    <p class="muted">GitHub’s private repo permission also grants write access. Git Kundli only reads. For read-only access, use a fine-grained token.</p>
+    <form id="token-form">
+      <label>Personal access token<input class="token" type="password" placeholder="github_pat_…" autocomplete="off" required></label>
+      <small>Sent only to GitHub. Reload to forget it.</small>
+      <p id="token-error" role="alert"></p>
+      <button class="secondary">Use token</button>
+    </form>
+    <form method="dialog"><button>Cancel</button></form>
+  </dialog>
   <dialog id="device">
-    <h2><span id="device-who"></span>: connect GitHub</h2>
-    <p>Open GitHub, sign in to <em>your own</em> account and enter this code. A phone or a private window works well for the second person.</p>
-    <p id="device-code"></p>
-    <p><a id="device-link" target="_blank" rel="noopener">Open GitHub ↗</a></p>
+    <h2 id="device-who"></h2>
+    <p>Sign in to your own GitHub account and enter this code. The second developer can use their phone.</p>
+    <p id="device-code"></p><a id="device-link" target="_blank" rel="noopener">Open GitHub ↗</a>
     <p class="muted">Waiting for approval…</p>
     <form method="dialog"><button>Cancel</button></form>
   </dialog>
-
   <dialog id="setup">
-    <h2>One-time setup needed</h2>
-    <p>"Connect with GitHub" needs an OAuth app client ID:</p>
-    <ol>
-      <li>GitHub → Settings → Developer settings → OAuth Apps → New OAuth App.</li>
-      <li>Any name; use <code>http://localhost:3000</code> for both URLs.</li>
-      <li>Tick <strong>Enable Device Flow</strong> and copy the client ID.</li>
-      <li>Restart with <code>GITHUB_CLIENT_ID=your_id npm start</code>.</li>
-    </ol>
-    <p>Usernames and personal access tokens work without this.</p>
-    <form method="dialog"><button>Close</button></form>
+    <h2>Enable GitHub sign-in</h2>
+    <p>Register a GitHub OAuth app with Device Flow enabled. Use <code id="origin"></code> for both URLs.</p>
+    <p>Restart with <code>GITHUB_CLIENT_ID=your_id npm start</code> or use a username or personal token now.</p>
+    <form method="dialog"><button class="primary">Go back</button></form>
   </dialog>
-
   <div id="tooltip" role="tooltip" hidden></div>
 </body>
 </html>

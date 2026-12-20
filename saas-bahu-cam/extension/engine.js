@@ -437,6 +437,7 @@
     loadSounds,
     hasSound: (name) => sounds.has(name),
     createPipeline,
+    createRenderer,
     audioContext,
     get lastStart() {
       return lastStart;

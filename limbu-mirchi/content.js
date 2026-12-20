@@ -85,4 +85,4 @@ function start() {
 }
 
 if (typeof module !== 'undefined') module.exports = { repoFromPath, score, signals, GOOD_ENOUGH };
-else start();
+else if (!document.currentScript?.hasAttribute('data-practice')) start();

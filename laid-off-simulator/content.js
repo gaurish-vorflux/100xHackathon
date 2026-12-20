@@ -3,6 +3,7 @@
 // DOM is built with createElement only, because Meet enforces Trusted Types.
 (() => {
   const MEETING_CODE = 'qzj-ouxx-sbd'; // the show auto-starts in this meeting
+  const practice = document.currentScript?.hasAttribute('data-practice');
   const SPEED = window.__HR_SPEED || 1; // tests speed the show up
   const W = 640;
   const H = 480;
@@ -12,7 +13,7 @@
 
   const inCall = () => !!document.querySelector('button[aria-label*="Leave call" i]');
 
-  setInterval(() => {
+  if (!practice) setInterval(() => {
     const live = inCall();
     if (show) {
       // Leaving the call ends the show and frees the camera. Joining again starts it over.
@@ -29,12 +30,13 @@
   }, 500);
 
   window.addEventListener('keydown', (e) => {
-    if (e.altKey && e.shiftKey && e.code === 'KeyL') {
+    if (!practice && e.altKey && e.shiftKey && e.code === 'KeyL') {
       e.preventDefault();
       show ? stop() : start();
     } else if (show && !show.sentenced && e.key === 'Escape') {
       stop();
     } else if (show && e.key === 'ArrowRight') {
+      e.preventDefault();
       show.skip?.();
     }
   }, true);
@@ -50,33 +52,32 @@
   }
 
   const CSS = `
-    :host { all: initial; }
-    * { box-sizing: border-box; font-family: "Google Sans", Roboto, Arial, sans-serif; }
-    .stage { position: absolute; inset: 0; color: #e8f4ff; overflow: hidden; background:
-      linear-gradient(rgba(80,200,255,.05) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, rgba(80,200,255,.05) 1px, transparent 1px) 0 0 / 40px 40px, #070b14; }
-    .tiles { position: absolute; inset: 16px 16px 112px; display: flex; gap: 16px; }
-    .tile { position: relative; flex: 1; min-width: 0; border-radius: 12px; overflow: hidden; background: #111a2b;
-      border: 1px solid rgba(90,220,255,.35); }
-    .tile canvas, .tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .tile video { transform: scaleX(-1); }
-    .nocam { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; }
-    .name { position: absolute; left: 12px; bottom: 10px; font-size: 14px; text-shadow: 0 1px 3px #000; z-index: 5; }
-    .caption { position: absolute; left: 24px; right: 24px; bottom: 10px; height: 92px; display: flex; gap: 14px; }
-    .caption[hidden] { display: none; }
-    .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #7b4bc4; display: grid;
-      place-items: center; font-size: 17px; font-weight: 500; }
-    .who { font-size: 14px; font-weight: 500; line-height: 20px; color: #bdc1c6; }
-    .words { max-height: 64px; max-width: 900px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
-      font-size: 22px; line-height: 32px; color: #fff; }
-    .shade { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 10; }
-    .card { background: #0d1626; color: #e8f4ff; border: 1px solid #5adcff; border-radius: 16px; padding: 28px 32px;
-      width: min(600px, 92%); text-align: center; box-shadow: 0 0 40px rgba(90,220,255,.25); }
-    .card h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: .5px; }
-    .card p { margin: 0 0 20px; color: #8fa9c4; }
-    button { border: 0; border-radius: 999px; padding: 14px 22px; margin: 6px; font-size: 16px; font-weight: 600; cursor: pointer; }
-    .blue { background: #1a73e8; color: #fff; }
-    .red { background: #c5221f; color: #fff; }
+    :host { all:initial; color-scheme:dark; }
+    * { box-sizing:border-box; font-family:DM,system-ui,sans-serif; }
+    .stage { position:absolute; inset:0; color:#fafaff; overflow:hidden; background:#12131c; }
+    .tiles { position:absolute; inset:18px 18px 116px; display:flex; gap:16px; }
+    .tile { flex:1; min-width:0; min-height:0; position:relative; overflow:hidden; background:#1c2036; border:1px solid #ffffff1a; border-radius:18px; }
+    .tile canvas,.tile video,.tile img { width:100%; height:100%; display:block; object-fit:cover; }
+    .tile canvas { object-fit:contain; background:linear-gradient(#0a1024,#2a2456); }
+    .tile video { transform:scaleX(-1); }
+    .nocam { position:absolute; inset:0; display:grid; place-items:center; font-size:76px; }
+    .name { position:absolute; bottom:14px; left:14px; background:#11121fcb; padding:6px 12px; border-radius:8px; font-size:14px; font-weight:550; z-index:5; }
+    .name::before { content:''; width:7px; height:7px; display:inline-block; border-radius:50%; background:#71e7bd; margin-right:8px; }
+    .caption { position:absolute; inset:auto 5vw 8px; height:94px; display:flex; gap:14px; justify-content:center; padding-top:3px; }
+    .caption[hidden] { display:none; }
+    .caption > div:last-child { width:min(85vw,870px); }
+    .avatar { flex:none; width:38px; height:38px; border-radius:50%; background:#aba6ff; color:#17172a; display:grid; place-items:center; font-size:17px; font-weight:750; }
+    .who { font-size:13px; color:#c5bcff; font-weight:680; letter-spacing:.05em; margin:0 0 3px; }
+    .words { font-size:clamp(18px,1.6vw,23px); line-height:1.35; color:white; }
+    .shade { position:absolute; inset:0; background:#07081491; backdrop-filter:blur(5px); display:grid; place-items:center; z-index:10; }
+    .card { position:relative; color:#f8f9ff; background:#1a1a29; border-radius:20px; border:1px solid #55566c; padding:32px; width:min(545px,92%); text-align:center; overflow:auto; max-height:96%; box-shadow:0 24px 44px #0004; }
+    .card h2 { margin:0 0 8px; font-size:clamp(24px,3vw,34px); letter-spacing:-.04em; }
+    .card p { margin:0 auto 22px; max-width:35ch; color:#cccbe0; }
+    button { border:0; border-radius:12px; padding:14px 20px; margin:5px; font-size:16px; font-weight:640; cursor:pointer; }
+    button:hover { filter:brightness(1.12); }
+    button:focus-visible { outline:2px solid white; outline-offset:3px; }
+    .blue { background:#c2baff; color:#201c3a; }
+    .red { background:#4a2938; color:#ffb8c5; }
     .bar { position: absolute; top: -2%; height: 104%; width: 1.4%; border-radius: 6px; z-index: 3;
       background: #ffd9d9; box-shadow: 0 0 8px 3px #ff2d4a, 0 0 26px 8px rgba(255,45,74,.55); }
     .cross { position: absolute; left: -2%; width: 104%; height: 1.4%; z-index: 3;
@@ -84,13 +85,34 @@
     .drop { animation: drop .5s cubic-bezier(.5,0,.8,1) both; }
     @keyframes drop { from { transform: translateY(-110%); } }
     .plate { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 4; background: rgba(5,8,15,.92);
-      border: 1px solid #ff2d4a; color: #ff8a98; padding: 8px 16px; font: 700 17px monospace; white-space: nowrap; }
+      border: 1px solid #ff2d4a; color: #ff8a98; padding: 8px 16px; font: 700 clamp(11px,1.25vw,17px) monospace; white-space: nowrap; }
     .stamp { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%) rotate(-8deg); z-index: 8;
       border: 6px solid #ff5a4f; color: #ff5a4f; background: rgba(0,0,0,.75); padding: 16px 28px; border-radius: 12px;
-      text-align: center; font-size: 34px; font-weight: 900; width: max-content; max-width: 90%; animation: slam .35s ease-in both; }
+      text-align: center; font-size:clamp(17px,2.7vw,34px); font-weight: 900; width: max-content; max-width: 90%; animation: slam .35s ease-in both; }
     @keyframes slam { from { transform: translate(-50%,-50%) rotate(-8deg) scale(4); opacity: 0; } }
     .red-flash { animation: siren .5s 6 alternate; }
     @keyframes siren { from { box-shadow: inset 0 0 80px #f00; } to { box-shadow: inset 0 0 80px #00f; } }
+    @media (max-width:760px) {
+      .tiles { inset:8px 8px 108px; gap:8px; flex-direction:column; }
+      .name { font-size:12px; padding:5px 8px; left:8px; bottom:6px; }
+      .plate { padding:6px 9px; bottom:37px; }
+      .caption { inset:auto 12px 4px; gap:8px; }
+      .caption > div:last-child { width:100%; }
+      .avatar { display:none; }
+      .words { font-size:16px; }
+      .card { padding:22px 14px; }
+      button { font-size:15px; margin:6px 0; width:100%; }
+      .stamp { padding:12px; }
+    }
+    @media (max-height:520px) {
+      .tiles { flex-direction:row; }
+      .name { font-size:11px; }
+      .plate { white-space:normal; text-align:center; }
+      .card { padding:10px; }
+      .card p { margin-bottom:6px; }
+      .card button { padding:8px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { animation:none!important; } }
   `;
 
   // ---------- sound (all synthesized) ----------
@@ -106,6 +128,7 @@
     meter.fftSize = 256;
     voiceBus.connect(meter);
     meter.connect(out);
+    const scheduled = new Set();
     const samples = new Uint8Array(meter.fftSize);
 
     function tone({ type = 'sine', from, to = from, at = 0, dur, gain = 0.3, bus = out, formant }) {
@@ -128,12 +151,16 @@
         osc.connect(amp);
       }
       amp.connect(bus);
+      scheduled.add(osc);
+      osc.onended = () => scheduled.delete(osc);
       osc.start(t);
       osc.stop(t + dur + 0.05);
     }
 
     return {
       tone,
+      mute(muted) { out.gain.setTargetAtTime(muted ? 0 : 0.5, ctx.currentTime, 0.01); },
+      skip() { for (const osc of scheduled) osc.stop(); },
       level() {
         meter.getByteTimeDomainData(samples);
         let peak = 0;
@@ -261,7 +288,19 @@
 
   // ---------- the show ----------
 
-  async function start() {
+  if (practice) {
+    // Loaded as an ordinary script only by the local, simulated inbox.
+    window.Helixar = {
+      join(camera) { if (!show) start(camera); },
+      skip() { show?.skip?.(); },
+      mute(muted) { show?.audio.mute(muted); },
+      stop,
+      drawOfficer,
+    };
+    window.addEventListener('pagehide', stop);
+  }
+
+  async function start(useCamera = true) {
     const host = el('div');
     host.id = 'helixar-call';
     host.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:80px;z-index:2147483647'; // Meet's toolbar stays usable
@@ -281,13 +320,15 @@
     caption.hidden = true;
     el('div', 'avatar', 'A', caption);
     const speech = el('div', '', '', caption);
+    speech.setAttribute('aria-live', 'polite');
     el('div', 'who', 'AURA', speech);
     const words = el('div', 'words', '', speech);
     const line = el('div', '', '', words);
     document.documentElement.appendChild(host);
 
     const run = show = { host, audio: makeAudio(), stream: null, mood: 'idle', police: false, skip: null };
-    attachCamera(run, myTile);
+    if (practice && !useCamera) showGuest(myTile);
+    else attachCamera(run, myTile);
 
     const g = canvas.getContext('2d');
     const t0 = performance.now();
@@ -298,17 +339,21 @@
     })();
 
     const alive = () => show === run;
-    const phase = (name) => { host.dataset.phase = name; };
+    const phase = (name) => {
+      host.dataset.phase = name;
+      if (practice) window.dispatchEvent(new CustomEvent('helixar', { detail:name }));
+    };
     const wait = (seconds) => new Promise((resolve) => {
       const done = () => { clearTimeout(timer); run.skip = null; if (alive()) resolve(); };
       const timer = setTimeout(done, (seconds * 1000) / SPEED);
-      run.skip = done;
+      run.skip = () => { run.audio.skip(); done(); };
     });
     // Speak a line: captions stream in word by word, as Meet's do.
     let typing;
     const say = async (text, mood = 'talk', seconds = 3.5, sound = 'babble') => {
       run.mood = mood;
       const all = text.split(' ');
+      speech.setAttribute('aria-busy', 'true');
       let shown = 1;
       clearInterval(typing);
       line.textContent = all[0];
@@ -321,6 +366,7 @@
       await wait(seconds);
       clearInterval(typing);
       line.textContent = text;
+      speech.setAttribute('aria-busy', 'false');
       run.mood = 'idle';
     };
     const choose = (title, text, options) => new Promise((resolve) => {
@@ -331,6 +377,7 @@
       for (const [label, cls, value] of options) {
         el('button', cls, label, card).onclick = () => { shade.remove(); resolve(value); };
       }
+      if (practice) card.querySelector('button').focus();
     });
 
     // Act 1: the news
@@ -347,7 +394,7 @@
     for (;;) {
       phase('choice');
       caption.hidden = true;
-      const choice = await choose('Decision required', 'Helixar Workforce Protocol 2035. Your response is binding.', [
+      const choice = await choose('Decision required', 'HR has already negotiated on your behalf.', [
         [`Negotiate: retain ${percent}% of your salary`, 'blue', 'negotiate'],
         ['Resign', 'red', 'resign'],
       ]);
@@ -379,7 +426,7 @@
       cross.style.top = top;
     }
     const plate = el('div', 'plate', 'DETAINEE 4471 · NOTICE PERIOD', myTile);
-    const stamp = el('div', 'stamp', 'RESIGNATION HELD\nSERVE 90 DAYS NOTICE PERIOD', stage);
+    const stamp = el('div', 'stamp', 'RESIGNATION ON HOLD\n90-DAY NOTICE PERIOD', stage);
     stamp.style.whiteSpace = 'pre-line';
     await wait(0.6);
     run.audio.clang();
@@ -396,13 +443,21 @@
     }
   }
 
+  function showGuest(tile, denied = false) {
+    const portrait = el('img', '', '', tile);
+    portrait.alt = 'Fictional guest';
+    portrait.src = '/showcase/guest.webp';
+    tile.querySelector('.name').textContent = denied ? 'Guest · Camera unavailable' : 'You · Guest portrait';
+  }
+
   // Your own camera, shown only in this overlay. Meet has already been granted permission.
   async function attachCamera(run, tile) {
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: true });
     } catch {
-      el('div', 'nocam', '🙂', tile);
+      if (practice) showGuest(tile, true);
+      else el('div', 'nocam', '🙂', tile);
       return;
     }
     if (show !== run) return stream.getTracks().forEach((t) => t.stop());
@@ -421,5 +476,6 @@
     show.audio.close();
     show.host.remove();
     show = null;
+    if (practice) window.dispatchEvent(new CustomEvent('helixar', { detail:'ended' }));
   }
 })();

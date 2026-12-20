@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limbu Mirchi for GitHub</title>
+<style>
+@font-face{font-family:DM;src:url(/kundli/assets/dm-sans.woff2)}
+@font-face{font-family:Fraunces;src:url(/kundli/assets/fraunces.woff2)}
+:root{--paper:#fff2c8;--lemon:#ffe260;--orange:#e95438;--ink:#132e32;--green:#004938}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);font:16px/1.45 DM,system-ui,sans-serif;background:var(--green);min-height:100svh;display:grid;padding:14px}
+body:before{content:'';inset:0;position:fixed;pointer-events:none;background:radial-gradient(#f1ae5b2b .8px,transparent 1px) 50% 50% / 6px 6px;mask-image:linear-gradient(120deg,#000,transparent 50%,#000);z-index:-1}
+main{display:grid;place-items:center;border:2px solid #ffbe56;outline:1px solid #f2b566a8;outline-offset:-8px;position:relative;padding:56px clamp(30px,5vw,110px)}
+main:before,main:after{content:'';width:62%;height:23px;position:absolute;left:19%;background:radial-gradient(ellipse at 50% 0,#f0ae4a 3px,transparent 4px 8px,#fa6e45 8.5px 12px,transparent 12.5px 15px,#f1ac52 16px 16.8px,transparent 17.5px) center top / 36px 23px repeat-x}
+main:before{top:0}main:after{bottom:0;transform:scaleY(-1)}
+.corner{position:absolute;width:clamp(52px,8vw,115px);aspect-ratio:1;pointer-events:none}
+.tl{left:0;top:0}.tr{right:0;top:0;transform:rotate(90deg)}.br{right:0;bottom:0;transform:rotate(180deg)}.bl{left:0;bottom:0;transform:rotate(270deg)}
+.layout{position:relative;display:grid;grid-template-columns:41fr 59fr;align-items:center;gap:6%;width:min(100%,1160px)}
+.poster{text-align:center;position:relative}
+#eye{width:clamp(155px,16vw,220px);display:block;margin:0 auto 10px}
+#pupil{transition:transform .42s ease-in;transform-origin:50% 50%}
+.safe #pupil{transform:scaleY(0)}
+#sleep{opacity:0;transition:opacity .2s .2s}
+.safe #sleep{opacity:1}
+h1{margin:0;font:900 clamp(72px,8.2vw,121px)/.84 Fraunces,Georgia,serif;letter-spacing:-.07em;transform:rotate(-6deg);text-shadow:0 4px 0 #b73724,0 8px 0 #092b23;-webkit-text-stroke:1px #502311}
+h1 span{display:block;color:var(--lemon)}
+#tagline{margin:36px auto 0;max-width:34ch;font-size:clamp(16px,1.35vw,20px);font-weight:540;text-wrap:balance}
+.repo{background:#fffdfa;color:var(--ink);border:3px solid #082e28;box-shadow:0 0 0 2px #f4ad4c,8px 11px 0 #132e32;position:relative;border-radius:18px;min-width:0}
+header,footer,.title,.actions,.line,.totals,.lights,button{display:flex;align-items:center}
+header{padding:15px 20px;border-radius:14px 14px 0 0;background:#162e33;color:#edf2eb;gap:10px;font-size:14px}
+.lights{gap:6px;margin-right:10px}
+.lights i{height:10px;width:10px;border-radius:50%;background:#f36b55}
+.lights i:nth-child(2){background:#ffcf56}.lights i:last-child{background:#62c887}
+section{padding:clamp(18px,2.3vw,34px)}
+.title{gap:8px;flex-wrap:wrap;font-size:clamp(16px,1.4vw,22px);letter-spacing:-.03em}
+.title b{color:#2356a3}.title small{font-size:12px;border:1px solid #bcc7ca;padding:2px 8px;border-radius:30px;color:#546068}
+svg.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.title svg.icon{width:23px;height:23px}
+.description{font-size:15px;margin:8px 0 20px;color:#536166}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{cursor:pointer;border:1px solid #cad0cd;background:#f6f6f2;border-radius:8px;padding:9px 13px;font:620 14px DM;color:inherit;gap:7px;box-shadow:0 2px 0 #152c3214}
+button:hover{background:#e4ede9}
+button:focus-visible{outline:3px solid #3f62d3;outline-offset:3px}
+button[aria-pressed=true]{color:#165d34;background:#e3f5da;border-color:#7bac66}
+#star{background:var(--lemon);border-color:#775916;box-shadow:0 2px 0 #8d6615;color:#332812}
+#star[aria-pressed=true] svg{fill:#f69c0a}
+#star:hover{background:#ffcf37}
+button:active{transform:translateY(2px)}
+.chip{font-size:13px;background:#0c272513;padding:0 5px;border-radius:5px}
+.tree{border:1px solid #d5d8d3;border-radius:9px;margin-top:20px}
+.line{gap:10px;padding:10px 15px;font-size:14px}
+.line:first-child{background:#f4f5ef;border-radius:9px 9px 0 0}
+.line+.line{border-top:1px solid #e0e0da}
+.line svg{color:#657372}
+.line span{margin-left:auto;margin-right:95px;color:#657372}
+footer{gap:18px;justify-content:space-between;border-top:1px solid #e5dac4;background:#fff4dc;padding:20px clamp(18px,2.3vw,34px);border-radius:0 0 15px 15px}
+.safe footer{background:#e5f5d9;border-color:#b4d8b0}
+.totals{align-items:baseline;gap:7px;color:#9a3c22;white-space:nowrap}.safe .totals{color:#165d34}
+.totals b{font-size:29px;letter-spacing:-.06em;line-height:1}
+.totals small{font-size:14px}
+#message{font-size:14px;margin:5px 0 0;line-height:1.35;color:#533d29}
+.safe #message{color:#234d37}
+#charm{position:absolute;right:1%;top:32px;width:clamp(90px,10.6vw,142px);filter:drop-shadow(2px 7px 4px #1636233d);pointer-events:none;transform-origin:center top;animation:drop .65s cubic-bezier(.17,.93,.28,1.32)}
+@keyframes drop{from{opacity:0;transform:translateY(-52px) scaleY(.2) rotate(-19deg)}}
+#reset{background:transparent;border-color:#30362444;box-shadow:none}
+#reset:hover{background:#0001}
+[hidden]{display:none!important}
+@media(max-width:1110px){.line span,.title small{display:none}.description{padding-right:50px}.layout{gap:4%}.actions{padding-right:45px}.actions button{padding:9px}button#site{font-size:13px}#charm{width:92px;right:-2%}}
+@media(min-width:521px) and (max-width:1110px){
+ #message{min-height:2.7em}.chip{display:none}
+ #star{min-width:97px}#fork{min-width:89px}button#site{min-width:105px}
+}
+@media(max-width:850px){
+ body{padding:7px}main{padding:35px clamp(16px,5vw,35px)}.layout{grid-template-columns:1fr;gap:22px;max-width:530px}
+ h1{font-size:clamp(36px,11.2vw,66px);line-height:.96;transform:rotate(-3deg);text-shadow:0 2px 0 #b73724,0 4px 0 #092b23}
+ h1 span{display:inline;margin-left:.08em}#eye{width:110px;margin-bottom:6px}#tagline{margin-top:15px;font-size:16px}
+ .lights{display:none}header{padding:11px 16px;font-size:13px}section{padding:16px}.description{margin:6px 0 15px}
+ .line{font-size:13px;padding:7px 12px}.tree{margin-top:16px}.actions{padding-right:0;gap:6px}
+ .actions button{padding:8px}.title{gap:5px;font-size:16px}.title svg.icon{display:none}.title small{display:none}
+ footer{gap:10px;padding:14px 16px}#message{font-size:13px}#reset{padding:8px}.totals b{font-size:24px}
+ #charm{top:25px;width:84px}.actions,.title{padding-right:55px}
+}
+@media(max-width:520px){
+ .actions,.title{padding-right:0}.description{padding:0}
+ .repo{position:static}#charm{top:-25px;width:45px;right:-3%;filter:drop-shadow(1px 1px 0px white) drop-shadow(0 0 3px #fff9)}
+ .title{font-size:15px}.actions button{font-size:13px;padding:7px 9px}.totals{flex-wrap:wrap}.chip{display:none}#message{min-height:2.7em}
+ .line:first-child{display:none}.line:nth-child(2){border:none}
+}
+@media(max-width:370px){
+ .tree,.actions button svg{display:none}.actions button{padding:9px 8px;flex:1;justify-content:center;white-space:nowrap}
+ #tagline{font-size:14px}.totals small{font-size:12px}.totals b{font-size:21px}
+ footer,section{padding:12px}.totals{gap:3px}#message{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="flower" viewBox="0 0 100 100">
+    <path fill="#de522e" stroke="#ffcd6d" stroke-width="2" d="M0 0H94Q80 34 51 30Q51 51 30 51Q34 80 0 94Z"/>
+    <path fill="#f8ba55" d="M8 8Q26 37 43 13Q34 34 13 43Q37 26 8 8ZM52 20Q60 7 81 9Q66 23 52 20M20 52Q7 60 9 81Q23 66 20 52"/>
+    <circle cx="33" cy="33" r="7" fill="#fff1c3"/><circle cx="33" cy="33" r="3" fill="#073929"/>
+  </symbol>
+  <symbol id="spark" viewBox="0 0 20 20"><path fill="#ffd76a" d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5ZM14 2v6h5"/></symbol>
+  <symbol id="fork-icon" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 8q0 4 6 4t6-4M12 12v4"/></symbol>
+</svg>
+<main>
+  <svg class="corner tl"><use href="#flower" width="100%" height="100%"/></svg>
+  <svg class="corner tr"><use href="#flower"/></svg>
+  <svg class="corner bl"><use href="#flower"/></svg>
+  <svg class="corner br"><use href="#flower"/></svg>
+  <div class="layout">
+    <div class="poster">
+      <svg id="eye" viewBox="-125 -67 250 134" aria-hidden="true">
+        <g id="rays" stroke="#ffab42" stroke-linecap="round" stroke-width="2"/>
+        <use href="#spark" x="-117" y="-11" width="22" height="22"/><use href="#spark" x="95" y="-11" width="22" height="22"/>
+        <g id="pupil">
+          <path d="M-65 0Q0-70 65 0Q0 70-65 0Z" fill="#fff1be" stroke="#ffae55" stroke-width="3"/>
+          <circle r="34" fill="#072d3c"/><circle r="26" fill="#3dbbb3"/><circle r="18" fill="#fff1be"/><circle r="13" fill="#093041"/>
+          <circle cx="-5" cy="-6" r="5" fill="#fff"/>
+        </g>
+        <path id="sleep" d="M-65 0Q0 59 65 0M-40 18l-9 11M-22 26l-4 13M0 30v13M22 26l4 13M40 18l9 11" stroke="#fff2c8" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1>Limbu <span>Mirchi</span></h1>
+      <p id="tagline">A little lemon and seven chillies to keep the evil eye off your GitHub repo.</p>
+    </div>
+    <div class="repo">
+      <header><div class="lights"><i></i><i></i><i></i></div>GitHub &nbsp;/&nbsp; Demo repository</header>
+      <section>
+        <div class="title"><svg class="icon" viewBox="0 0 24 24"><path d="M5 18V4a2 2 0 0 1 2-2h12v19H7a2 2 0 0 1 0-4h12M9 3v7l2-1 2 1V3"/></svg>vinayskanse / <b>100xHackathon</b><small>Public</small></div>
+        <p class="description">Seven silly projects. One serious hackathon.</p>
+        <div class="actions">
+          <button id="star" aria-pressed="false" title="A star adds 2 points"><svg class="icon" viewBox="0 0 24 24"><path d="m12 2 3.2 6.5 7.3 1-5.3 5.1 1.3 7.3-6.5-3.4-6.5 3.4 1.3-7.3-5.3-5.1 7.3-1z"/></svg><span>Star</span><b class="chip">0</b></button>
+          <button id="fork" aria-pressed="false" title="A fork adds 1 point"><svg class="icon" viewBox="0 0 24 24"><use href="#fork-icon"/></svg><span>Fork</span><b class="chip">0</b></button>
+          <button id="site" aria-pressed="false" title="A website adds 2 points"><svg class="icon" viewBox="0 0 24 24"><path d="M10 14l4-4M8 12l-3 3a4 4 0 0 0 6 6l4-4M9 7l4-4a4 4 0 0 1 6 6l-3 3"/></svg><span>Add site</span></button>
+        </div>
+        <div class="tree">
+          <div class="line"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3v13M10 16q8 0 8-8"/><circle cx="18" cy="5" r="3"/><circle cx="6" cy="19" r="3"/></svg><b>main</b><span>1 commit</span></div>
+          <div class="line"><svg class="icon" viewBox="0 0 24 24"><path fill="#448de7" stroke="#448de7" d="M2 5h7l3 3h10v12H2Z"/></svg>limbu-mirchi<span>Keep nazar away</span></div>
+          <div class="line"><svg class="icon" viewBox="0 0 24 24"><use href="#file"/></svg>README.md<span>Initial commit</span></div>
+        </div>
+      </section>
+      <footer>
+        <div role="status"><div class="totals"><b id="points"></b><small id="status"></small></div><p id="message"></p></div>
+        <button id="reset">Reset</button>
+      </footer>
+      <img id="charm" hidden src="/limbu-mirchi/limbu-mirchi.svg" alt="A hanging lemon and seven chillies">
+    </div>
+  </div>
+</main>
+<script src="/limbu-mirchi/content.js" data-practice></script>
+<script>
+const $ = selector => document.querySelector(selector);
+for (let i = 0; i < 36; i++) {
+  const line = document.createElementNS('http://www.w3.org/2000/svg','path');
+  line.setAttribute('d','M0 -44V-' + (i % 2 ? 52 : 62));
+  line.setAttribute('transform','scale(1.4 1) rotate(' + i*10 + ')');
+  $('#rays').append(line);
+}
+const options = [
+  ['#star','stars','Star','Starred'], ['#fork','forks','Fork','Forked'], ['#site','website','Add site','Site added']
+];
+const repo = { readme:true, description:true };
+function update() {
+  const total = score(repo);
+  const safe = total >= GOOD_ENOUGH;
+  for (const [id,field,off,on] of options) {
+    $(id).setAttribute('aria-pressed',String(!!repo[field]));
+    $(id+' span').textContent = repo[field] ? on : off;
+    const count = $(id+' .chip');
+    if (count) count.textContent = Number(!!repo[field]);
+  }
+  $('#points').textContent = total + ' pts';
+  $('#status').textContent = safe ? 'Protected from nazar' : 'Nazar risk';
+  $('#message').textContent = safe ? 'Buri nazar wale, tera muh kala!' :
+    'Star the repo to hang a charm. Protection starts at ' + GOOD_ENOUGH + ' points.';
+  $('#charm').hidden = !safe;
+  document.body.classList.toggle('safe',safe);
+}
+for (const [id,field] of options) {
+  $(id).onclick = () => { repo[field] = !repo[field]; update(); };
+}
+$('#reset').onclick = () => {
+  for (const [,field] of options) repo[field] = false;
+  update();
+};
+update();
+</script>
+</body>
+</html>

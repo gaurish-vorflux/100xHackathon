@@ -11,7 +11,11 @@ gesture.addEventListener('change', () => chrome.storage.local.set({ gesture: ges
 for (const button of document.querySelectorAll('[data-command]')) {
   button.addEventListener('click', async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    await chrome.tabs.sendMessage(tab.id, { command: button.dataset.command }).catch(() => {});
-    window.close();
+    try {
+      await chrome.tabs.sendMessage(tab.id, { command:button.dataset.command });
+      window.close();
+    } catch {
+      document.getElementById('error').textContent = 'Open a supported call or the practice room and reload the tab.';
+    }
   });
 }

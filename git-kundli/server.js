@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.js': 'text/javascript' };
 
 // The only lookups the server's token may be used for.
 const LOOKUPS = [/^\/users\/[a-z\d-]+$/i, /^\/users\/[a-z\d-]+\/repos$/i, /^\/users\/[a-z\d-]+\/following\/[a-z\d-]+$/i, /^\/search\/commits$/];

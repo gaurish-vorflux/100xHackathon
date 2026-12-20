@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100x Hackathon</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/showcase/stage.css">
+<script src="/showcase/stage.js" defer></script>
+</head>
+<body>
+<header>
+  <button id="open" aria-haspopup="dialog" title="Choose a demo (D)">
+    <b>100<span>x</span></b><i></i>
+    <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+    <span>Demos</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div id="track" aria-label="Demo progress"></div>
+  <div class="tools">
+    <button id="reset" title="Restart demo (R)" aria-label="Restart demo"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+    <button id="full" title="Full screen (F)" aria-label="Toggle full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    <i></i>
+    <button id="prev" aria-label="Previous demo"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+    <button id="next" aria-label="Next demo"><span>Next demo</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+</header>
+<main></main>
+<dialog aria-label="Choose a demo">
+  <div class="heading"><h1>Demo lineup</h1><button id="close" aria-label="Close menu">×</button></div>
+  <nav></nav>
+  <footer><span><kbd>←</kbd> <kbd>→</kbd> Switch</span><span><kbd>R</kbd> Restart</span><span><kbd>F</kbd> Full screen</span></footer>
+</dialog>
+</body></html>

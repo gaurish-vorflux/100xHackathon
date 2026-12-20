@@ -16,6 +16,7 @@ export function scoreRing(total) {
     <circle cx="100" cy="100" r="${radius}" class="ring-track"/>
     <circle cx="100" cy="100" r="${radius}" class="ring-fill" transform="rotate(-90 100 100)"
       stroke-dasharray="${length}" stroke-dashoffset="${length * (1 - total / MAX_GUNAS)}" style="--length:${length}"/>
+    ${Array.from({ length: MAX_GUNAS }, (_, i) => `<path d="M100 1v${i%3 ? 5 : 8}" stroke="currentColor" transform="rotate(${10*i} 100 100)"/>`).join('')}
     <text x="100" y="106" class="ring-score">${total}</text>
     <text x="100" y="136" class="ring-sub">of ${MAX_GUNAS} gunas</text>
   </svg>`;
@@ -48,13 +49,14 @@ export function kundliChart(s, side) {
 }
 
 export function kootaRows(kootas) {
-  return kootas.map((k, i) => `
-    <li class="koota" style="--delay:${i * 90}ms">
-      <div class="koota-head"><strong>${k.name}</strong><span>${k.meaning}</span><b>${k.score} / ${k.max}</b></div>
-      <div class="meter" style="--cells:${k.max}"><div class="meter-fill" style="width:${(k.score / k.max) * 100}%"></div></div>
+  return kootas.map(k => `
+    <li class="koota"><details>
+      <summary><strong>${k.name}</strong><span>${k.meaning}</span>
+        <span class="meter" style="--cells:${k.max}"><i style="width:${k.score/k.max*100}%"></i></span>
+        <b>${k.score} / ${k.max}</b></summary>
       <div class="koota-values"><span class="dot-a">${esc(k.aValue)}</span><span class="dot-b">${esc(k.bValue)}</span></div>
       <p>${k.note}</p>
-    </li>`).join('');
+    </details></li>`).join('');
 }
 
 const W = 720;

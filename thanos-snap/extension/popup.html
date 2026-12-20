@@ -1,16 +1,30 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<title>Thanos Snap</title>
 <style>
-  body { width: 260px; margin: 0; padding: 14px; font: 13px system-ui; background: #1d1228; color: #eee; }
-  h1 { margin: 0 0 10px; font-size: 16px; color: #ffd978; }
-  button, select { width: 100%; margin: 4px 0; padding: 8px; font: inherit; border-radius: 8px; border: 0; }
-  button { background: #7b3fb5; color: #fff; cursor: pointer; }
-  label { display: block; margin-top: 8px; }
-  p { color: #b9abc9; margin: 10px 0 0; line-height: 1.5; }
+  :root { color-scheme:dark }
+  * { box-sizing:border-box }
+  body { width:332px; margin:0; padding:20px; font:14px/1.5 system-ui; background:radial-gradient(ellipse at top right,#3b2056,transparent 60%),#100e19; color:#fff4e4 }
+  h1 { margin:0 0 20px; font:600 32px Georgia,serif; letter-spacing:-1px }
+  button,select { width:100%; padding:11px 12px; border:1px solid #ffffff29; border-radius:10px; font:inherit; color:inherit; background:#231c2e }
+  button { display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:600; margin-bottom:9px }
+  button:hover { filter:brightness(1.17) }
+  [data-command=snap] { background:#dab7ff; color:#1b1029; font-size:16px }
+  kbd { border:1px solid currentColor; font:500 11px system-ui; padding:2px 5px; opacity:.82; border-radius:5px }
+  label { display:block; margin-top:17px; font-weight:600 }
+  select { margin-top:6px; font-size:13px; font-weight:400 }
+  input { margin:0 5px 0 0; accent-color:#dab7ff; vertical-align:middle; width:16px; height:16px }
+  p { margin:6px 0 0; color:#c8bbd7; font-size:13px }
+  #error { color:#ffcb96 }
 </style>
-<h1>🫰 Thanos Snap</h1>
-<button data-command="snap">Snap now (Alt+Shift+T)</button>
-<button data-command="capture">Save empty room (Alt+Shift+B)</button>
+</head>
+<body>
+<h1>Thanos Snap</h1>
+<button data-command="snap">Snap now <kbd>Alt + Shift + T</kbd></button>
+<button data-command="capture">Save empty room <kbd>Alt + Shift + B</kbd></button>
+<p id="error" role="alert"></p>
 <label>After I turn to dust
   <select id="after">
     <option value="leave">Leave the meeting</option>
@@ -18,6 +32,8 @@
     <option value="stay">Stay invisible (snap again to return)</option>
   </select>
 </label>
-<label><input type="checkbox" id="gesture"> Detect finger snap</label>
-<p>Pinch thumb and middle finger, hold for a moment, then snap, palm towards the camera.</p>
+<label><input type="checkbox" id="gesture"> Detect finger snaps</label>
+<p>Face your palm toward the camera. Pinch your thumb and middle finger, hold, then snap.</p>
 <script src="popup.js"></script>
+</body>
+</html>

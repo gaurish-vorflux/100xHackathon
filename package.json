@@ -1,0 +1,9 @@
+{
+  "name": "100x-hackathon",
+  "private": true,
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node showcase/server.mjs",
+    "test": "node --test git-kundli/test/*.test.js limbu-mirchi/test.js thanos-snap/test/gesture.test.js showcase/test.mjs"
+  }
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="camera.css">
+  <link rel="icon" href="data:,">
+  <title>Saas Bahu Cam</title>
+</head>
+<body>
+  <script>if (new URLSearchParams(location.search).has('snap')) document.body.className='snap';</script>
+  <main>
+    <header>
+      <div><h1 class="drama">Saas Bahu Cam</h1><h1 class="exit">Thanos Snap</h1>
+        <p class="drama">Give your video call a prime-time plot twist.</p>
+        <p class="exit">One snap and you’re out of the meeting.</p>
+      </div>
+      <button id="camera" disabled>
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>
+        <span>Use my camera</span>
+      </button>
+    </header>
+    <div class="studio">
+      <div class="monitor">
+        <div class="screen">
+          <canvas id="output" width="1280" height="720" role="img" aria-label="Video effects preview"></canvas>
+          <video muted autoplay playsinline hidden></video>
+          <span id="source">Sample guest</span>
+          <div id="ending" hidden>
+            <span>Call ended</span><h2>You left the meeting.</h2>
+            <button id="replay">Rejoin</button>
+          </div>
+          <div id="progress"></div>
+        </div>
+        <div class="transport drama">
+          <button class="accent" id="play" disabled><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l14 9-14 9z"/></svg><span>Triple Zoom</span><kbd>Space</kbd></button>
+          <button id="stop"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></svg>Stop</button>
+          <label><input type="checkbox" id="sound" checked>Sound</label>
+          <label><input type="checkbox" id="captions" checked>Captions</label>
+        </div>
+        <div class="transport exit">
+          <button id="capture" hidden>Save empty room</button>
+          <button id="leave" aria-label="Leave call"><svg viewBox="0 0 24 24"><path d="M2 12Q12 4 22 12L20 16 16 15V12Q12 11 8 12V15L4 16Z"/></svg>Leave call</button>
+        </div>
+        <div id="status" role="status"></div>
+      </div>
+      <section class="drama"><div id="effects" aria-label="Video effects"></div></section>
+      <section class="exit instructions">
+        <svg class="fingers" viewBox="0 0 110 112" aria-hidden="true">
+          <g stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+            <path d="M31 99C33 84 15 77 22 57L28 41Q32 34 40 38L50 44 77 23Q88 18 86 29L67 52 80 56Q91 63 82 70 91 79 78 84 76 95 64 97L62 102M49 45 55 49Q58 57 50 59L39 54Q42 70 32 73M82 70 68 65C57 61 48 73 63 80L78 84M66 52C58 53 56 63 63 65M55 77Q43 83 64 96"/>
+            <path d="M53 30 54 12M41 29 33 17M65 31 75 10M93 42 103 38M20 31 11 26"/>
+          </g>
+        </svg>
+        <h2>Make an exit</h2>
+        <p id="tip">Test the effect on the sample guest, or use your camera to snap your fingers.</p>
+        <button class="accent" id="snap" disabled>Snap now <kbd>Space</kbd></button>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="camera.js"></script>
+</body>
+</html>

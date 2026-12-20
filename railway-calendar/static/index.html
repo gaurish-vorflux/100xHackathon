@@ -3,76 +3,338 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calendar Announcements</title>
+<link rel="icon" href="data:,">
+<title>Railway Calendar</title>
 <style>
-  :root { --bg:#0b0d10; --panel:#14181e; --line:#252b34; --amber:#ffb000; --text:#e8e6e1; --dim:#8a919c; }
+  :root {
+    color-scheme:dark;
+    --night:#101922; --row:#192632; --gold:#ffce47; --dim:#b2c3cc; --edge:#344350;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 "SF Mono",Menlo,monospace; padding:24px; }
-  main { max-width:1000px; margin:0 auto; }
-  header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;
-           border-bottom:4px solid var(--amber); padding-bottom:12px; }
-  h1 { margin:0; font-size:26px; letter-spacing:4px; color:var(--amber); }
-  .sub { color:var(--dim); font-size:13px; }
-  #clock { font-size:40px; color:var(--amber); font-variant-numeric:tabular-nums; }
-  .bar { display:flex; gap:10px; margin:16px 0; flex-wrap:wrap; }
-  select, button, .join { background:var(--panel); color:var(--text); border:1px solid var(--line);
-           border-radius:4px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; text-decoration:none; }
-  button:hover, .join:hover { border-color:var(--amber); }
-  button.on { background:var(--amber); color:var(--bg); font-weight:bold; }
-  .scroll { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; background:var(--panel); }
-  th { text-align:left; font-size:12px; letter-spacing:2px; color:var(--dim); font-weight:normal; }
-  th, td { padding:12px; border-bottom:1px solid var(--line); }
-  td.time { color:var(--amber); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  td.actions { white-space:nowrap; text-align:right; }
-  .status { white-space:nowrap; font-weight:bold; }
-  .s-STARTING-SOON { color:#ffd166; animation:blink 1s steps(2,start) infinite; }
-  .s-SOON { color:#7ec8ff; }
-  .s-UPCOMING { color:#5ddb8a; }
-  .s-IN-PROGRESS { color:#ff7b72; }
-  @keyframes blink { 50% { opacity:.35; } }
-  @media (prefers-reduced-motion: reduce) { .s-STARTING-SOON { animation:none; } }
-  #notice { border:1px solid var(--amber); border-radius:4px; padding:12px; margin-bottom:16px; }
-  #empty { padding:32px; text-align:center; color:var(--dim); background:var(--panel); }
-  h2 { font-size:12px; letter-spacing:2px; color:var(--dim); margin:28px 0 8px; font-weight:normal; }
-  #log p { margin:0 0 8px; padding:10px 12px; background:var(--panel); border-left:3px solid var(--amber); font-size:14px; }
+  body { margin:0; color:#f6f6ed; background:var(--night); font:16px/1.38 Station,system-ui,sans-serif; }
+  header { height:min(18vw,28vh); position:relative; overflow:hidden; isolation:isolate; }
+  .illustration { position:absolute; inset:0; z-index:-1; }
+  .illustration svg { width:100%; height:100%; display:block; }
+  .sign {
+    position:absolute; bottom:15%; left:max(7%,(100vw - 1290px)/2); padding:.29em .62em .35em;
+    color:#141817; background:linear-gradient(#ffda3b,#ffc139); border:.12em solid #131d21;
+    box-shadow:0 .08em 0 #8a6934,0 .17em 0 #14272a; text-align:center;
+    font-size:min(2.78vw,4.2vh); line-height:1.1; font-weight:900; isolation:isolate;
+  }
+  .sign::before { content:''; position:absolute; inset:.07em; border:1.5px solid #2e2c17; }
+  .sign::after {
+    content:''; position:absolute; inset:.3em;
+    background:radial-gradient(circle at .08em .08em,#564a27 .055em,transparent .08em) 0 0 / calc(100% - .16em) calc(100% - .16em);
+  }
+  .sign i { position:absolute; top:calc(100% + .16em); left:.38em; width:.33em; height:6em; background:#293435; border-right:.12em solid #101922; }
+  .sign i+i { left:auto; right:.38em; }
+  .sign div { font-size:.95em; margin-bottom:.04em; }
+  h1 { font:inherit; font-size:1.04em; letter-spacing:-.04em; margin:0; }
+  main { max-width:1190px; margin:0 auto; padding:0 clamp(16px,5vw,62px) 34px; }
+  .bar, .tools, .station, button, .join, .status, .log-title, .setting { display:flex; align-items:center; }
+  .bar { padding:clamp(14px,2.6vh,32px) 0; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .station { gap:20px; }
+  .station strong { font-size:17px; font-weight:650; }
+  #source,.calendar { font-size:14px; color:var(--dim); overflow-wrap:anywhere; }
+  #clock { font:600 clamp(28px,3.3vw,43px)/1.12 "SF Mono",Menlo,monospace; color:var(--gold); display:flex; align-items:center; white-space:nowrap; letter-spacing:-.035em; }
+  #clock i { background:linear-gradient(#2e3a46 48%,#131c20 48% 52%,#24313b 52%); border-radius:4px; box-shadow:0 2px #070b0f; padding:.12em; font-style:normal; margin:0 1.5px; }
+  #clock span { font-size:.65em; padding:0 .02em; }
+  .tools { gap:10px; }
+  button, select, .join {
+    border:1px solid #52606b; border-radius:7px; padding:0 14px; min-height:40px; gap:8px; justify-content:center;
+    background:transparent; color:inherit; font:600 14px Station,system-ui,sans-serif; text-decoration:none; cursor:pointer;
+  }
+  .setting { gap:8px; position:relative; }
+  .setting svg { position:absolute; left:12px; pointer-events:none; }
+  select { padding:0 8px 0 38px; }
+  button:hover, select:hover, .join:hover { background:#ffffff12; border-color:var(--gold); }
+  :focus-visible { outline:3px solid #91d7ff; outline-offset:3px; }
+  .tools svg, button svg, .log-title svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #mute { min-width:96px; }
+  #mute[aria-pressed=true] { color:var(--gold); border-color:var(--gold); }
+  #notice { border:1px solid var(--gold); padding:12px; margin-bottom:16px; }
+  #empty { text-align:center; padding:24px; background:var(--row); }
+  table { border-collapse:collapse; width:100%; border-top:3px solid var(--gold); }
+  th { font-size:13px; text-align:left; color:#cbd6dc; font-weight:500; }
+  th,td { padding:clamp(9px,1.55vh,17px) clamp(12px,1.8vw,25px); border-bottom:1px solid var(--edge); }
+  th:last-child { text-align:right; }
+  td { background:var(--row); }
+  tr:nth-child(even) td { background:#16222c; }
+  tr.live td,tr:hover td { background:#233543; }
+  .time { font:600 clamp(21px,2vw,30px) Menlo,monospace; color:var(--gold); letter-spacing:-.035em; white-space:nowrap; }
+  .time small { display:block; font:500 12px Station,system-ui,sans-serif; color:var(--dim); letter-spacing:0; }
+  .event { width:45%; font-size:clamp(17px,1.5vw,21px); font-weight:650; line-height:1.25; overflow-wrap:anywhere; }
+  .calendar { font-weight:450; margin-top:3px; }
+  .status { white-space:nowrap; gap:9px; font-size:15px; font-weight:600; color:var(--dim); }
+  .status::before { flex:none; content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .s-STARTING-SOON { color:var(--gold); }
+  .s-SOON { color:#8cd4ff; }
+  .s-IN-PROGRESS { color:#76e6b2; }
+  .actions { display:flex; justify-content:end; gap:8px; }
+  .announce { min-width:128px; }
+  tbody tr:first-child .announce, .announce:hover, .live .announce { color:var(--night); background:var(--gold); border-color:var(--gold); }
+  tbody tr:first-child .announce:hover { background:#ffe498; }
+  .log-title { gap:10px; margin:24px 0 10px; color:var(--gold); }
+  h2 { color:#f6f6ed; font-size:18px; font-weight:650; margin:0; }
+  #log { color:var(--dim); }
+  #log p { display:flex; gap:18px; align-items:baseline; margin:6px 0; }
+  #log p time { color:#adc1cc; flex:none; font:14px Menlo,monospace; }
+  #log p:first-child, #log details p { color:#f6f6ed; }
+  #log p:lang(hi) { font-size:18px; }
+  details { margin:14px 0; font-size:14px; }
+  summary { cursor:pointer; }
+  #wave { display:none; height:20px; align-items:center; gap:3px; }
+  #wave.playing { display:flex; }
+  #wave i { background:var(--gold); width:3px; height:100%; border-radius:4px; animation:beat .55s ease-in-out infinite alternate; }
+  #wave i:nth-child(even) { animation-delay:-.36s; }
+  #wave i:nth-child(3n) { animation-duration:.8s; }
+  @keyframes beat { from { transform:scaleY(.25) } to { transform:scaleY(1) } }
+  @media (max-width:900px) {
+    main { padding-left:18px; padding-right:18px; }
+    .station { gap:12px; }
+    th, td { padding:13px; }
+    .event { width:auto; }
+    .bar { padding-block:20px; }
+    button,select,.join { padding-block:0; padding-right:10px; }
+  }
+  @media (min-width:741px) and (max-height:780px) {
+    main { padding-bottom:12px; }
+    header { height:min(18vw,27vh); }
+    .bar { padding-block:clamp(9px,1.8vh,14px); }
+    #clock { font-size:clamp(28px,5.5vh,40px); }
+    .log-title { margin:14px 0 8px; }
+    th, td { padding-block:clamp(6px,1.22vh,10px); }
+  }
+  @media (min-width:741px) and (max-height:640px) {
+    .bar { padding-block:9px; }
+    th, td { padding-block:6px; }
+    .log-title { margin:10px 0 5px; }
+  }
+  @media (max-width:740px) {
+    header { height:24vw; }
+    .illustration { left:-36%; }
+    .sign { font-size:3.7vw; left:4.5%; }
+    .bar { gap:16px; }
+    .station, .tools { width:100%; justify-content:space-between; }
+    .station>div+div { text-align:right; }
+    #date { font-size:15px; }
+    #source { font-size:12px; }
+    #clock { font-size:clamp(19px,5vw,30px); }
+    .tools { gap:6px; }
+    .setting,select { min-width:0; flex:1; }
+    select { padding-left:30px; font-size:13px; }
+    .setting svg { left:7px; }
+    th,td,table,tbody { display:block; }
+    thead { position:absolute; height:1px; width:1px; clip-path:inset(50%); overflow:hidden; }
+    tbody tr { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px 12px; padding:14px 10px; align-items:center; background:var(--row); border-bottom:1px solid var(--edge); }
+    tbody tr:nth-child(even) { background:#16222c; }
+    tbody tr.live { background:#233543; }
+    tbody td { padding:0; border:0; background:none!important; }
+    .time { font-size:19px; }
+    .event { font-size:16px; }
+    .calendar { font-size:13px; }
+    .status { font-size:12px; gap:5px; }
+    .status::before { width:6px; height:6px; }
+    td:nth-child(3) { grid-column:2; }
+    td:last-child { grid-area:1/3/3/4; }
+    .actions { flex-direction:column; }
+    .actions button, .actions .join { padding:0 10px; }
+    .announce { min-width:0; }
+    .announce span { display:none; }
+    #log p { gap:8px; font-size:14px; }
+    #log p:lang(hi) { font-size:16px; }
+    #log p span { min-width:0; overflow-wrap:anywhere; }
+  }
+  @media (max-width:740px) and (max-height:760px) {
+    .bar { padding-block:12px; gap:10px; }
+    tbody tr { padding-block:10px; }
+    .log-title { margin:14px 0 8px; }
+  }
+  @media (max-width:400px) {
+    main { padding-inline:12px; }
+    .station strong { font-size:13px; }
+    #clock { font-size:18px; }
+    .time { font-size:16px; }
+    #mute { padding:0 8px; min-width:84px; }
+    .status { white-space:normal; }
+    tbody tr { gap:6px 9px; }
+  }
+  @media (prefers-reduced-motion:reduce) { #wave i { animation:none; } }
 </style>
 </head>
 <body>
+<header>
+  <div class="illustration" aria-hidden="true">
+    <svg viewBox="0 0 1440 256" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="dusk" x2="0" y2="1">
+          <stop stop-color="#f6a568"/><stop offset="1" stop-color="#fff0bc"/>
+        </linearGradient>
+        <pattern id="panes" width="15" height="18" patternUnits="userSpaceOnUse">
+          <rect width="15" height="18" fill="#618783"/><rect x="2" y="2" width="8" height="11" fill="#476464"/>
+        </pattern>
+        <g id="pole" fill="#233737">
+          <path d="M-9 256V0H1V256M0 55H118V60H0ZM0 91H95V96H0Z"/>
+          <path d="M0 19L104 56M0 54L74 93M8 38V86M-16 9H6M-16 16H6" fill="none" stroke="#233737" stroke-width="4"/>
+        </g>
+        <g id="palm">
+          <path d="M-3 80Q-8 45 1 0L-7 5Q-19 45-16 80Z"/>
+          <path d="M-4 5Q-38-28-61 8Q-44 1-43 4L-31-2-33 4-24 1Z
+                   M-4 5Q-55 3-47 50L-37 32-35 36-29 25-27 27-21 17-17 19Z
+                   M-4 5Q-23-34-51-32L-38-26-42-24-28-20-30-17-23-14-22-8Z
+                   M-5 6Q28-14 52 20L40 15 41 17 27 12 28 17 22 11Z
+                   M-4 7Q8-32 43-28L30-23 31-21 20-18 22-15 10-10 13-8Z
+                   M-3 6Q29 4 24 42L18 29 15 32 10 22 7 23Z"/>
+        </g>
+        <g id="tower" fill="#517270">
+          <path d="M-23 150V48H-26V42H-18V4H-23V-1H-17L0-33 17-1H23V4H18V42H26V48H23V150Z"/>
+          <path d="M0-49V-24" stroke="#517270" stroke-width="2"/>
+          <circle cy="22" r="11" fill="#ffe8ac"/>
+          <path d="M0 15V22L6 25" stroke="#517270" fill="none" stroke-width="2"/>
+          <path d="M-13 60v17M0 60v17M13 60v17" stroke="#d6c78e" stroke-width="6"/>
+        </g>
+        <g id="car">
+          <rect width="262" height="100" y="8" rx="9" fill="#20566a"/>
+          <path d="M0 19Q1 3 17 2H245Q261 3 262 19Z" fill="#314552"/>
+          <rect y="30" width="262" height="47" fill="#85bcc0"/>
+          <g fill="#173846" stroke="#d7e4c9" stroke-width="2">
+            <rect x="35" y="37" width="25" height="31" rx="4"/><rect x="68" y="37" width="25" height="31" rx="4"/><rect x="101" y="37" width="25" height="31" rx="4"/><rect x="134" y="37" width="25" height="31" rx="4"/><rect x="167" y="37" width="25" height="31" rx="4"/><rect x="200" y="37" width="25" height="31" rx="4"/>
+          </g>
+          <path d="M7 25h21v68H7zM234 25h21v68h-21z" fill="#427381" stroke="#12303a" stroke-width="2"/>
+          <path d="M11 33h13v22H11zM238 33h13v22h-13z" fill="#102532"/>
+        </g>
+        <pattern id="screen" patternUnits="userSpaceOnUse" width="6" height="6">
+          <rect width="6" height="6" fill="#32474b"/><path d="M0 1H6" stroke="#122326" stroke-width="2"/>
+        </pattern>
+        <g id="bird" fill="none" stroke="#405353" stroke-width="2.5" stroke-linecap="round">
+          <path d="M-13-6Q-4-6 0 0Q4-6 13-6"/>
+        </g>
+      </defs>
+      <path fill="url(#dusk)" d="M0 0H1440V256H0Z"/>
+      <circle cx="815" cy="104" r="63" fill="#fff8c5"/>
+      <path d="M0 89h211l-50 10H0M520 112q31-4 54-4 33-32 75-4l74 6ZM750 67q126-4 146-17 35-5 52 4l45 3 45 8Z" fill="#ffebad" opacity=".7"/>
+      <path fill="#ce9769" d="M0 154Q50 110 229 132T471 150Q542 149 581 123Q625 120 698 150T835 146Q892 104 946 130T1020 124L1440 130V256H0Z"/>
+      <path fill="#928c6b" d="M0 206L144 149H259V173L408 162L588 177L688 146L768 170L863 131L968 157L1100 127H1440V256H0Z"/>
+      <path fill="#65817a" d="M0 256V163h34v-22h41v17h29v39h319v-7h19v-56h53v16h31v24h80v-45h40v59h39v-16h60v-18h19v-13h40v33h30v-27h19v-15h54v86H1440V256Z"/>
+      <use href="#tower" transform="translate(701 122) scale(.87)"/>
+      <path fill="url(#panes)" d="M534 187h20v-44h36v44h39v-20h28v-17h14v38h61v-34h22v29h29v-19h31v64H534Z"/>
+      <g fill="#345d59">
+        <use href="#palm" transform="translate(608 153) scale(.65)"/>
+        <use href="#palm" transform="translate(586 142) scale(.5)"/>
+        <use href="#palm" transform="translate(765 169) scale(-.51 .51)"/>
+      </g>
+      <g fill="#253f40">
+        <use href="#palm" transform="translate(72 98) scale(1.6)"/>
+        <use href="#palm" transform="translate(518 124) scale(-1.12 1.12)"/>
+        <use href="#palm" transform="translate(455 170) scale(.75)"/>
+      </g>
+      <g fill="none" stroke="#3d4841" stroke-width="2">
+        <path d="M-8 21Q396 101 800 9Q1044 41 1355 0L1440 12M-8 40Q407 112 802 40Q1141 62 1440 21M-8 42L1440 84M-8 58L1440 91"/>
+        <path d="M586 49V59M784 43V81M1140 22V77M1280 9V80M674 63V77"/>
+      </g>
+      <use href="#pole" transform="translate(49 -2)"/>
+      <use href="#pole" transform="translate(1354 -9) scale(-1 1)"/>
+      <use href="#pole" transform="translate(882 1) scale(.79 1)"/>
+      <use href="#bird" transform="translate(637 83) rotate(-16)"/>
+      <use href="#bird" transform="translate(659 97) scale(.65)"/>
+      <use href="#bird" transform="translate(845 98) rotate(-12) scale(.8)"/>
+      <path d="M0 209L1440 183V256H0Z" fill="#153137"/>
+
+      <!-- Blue passenger coaches and a foreshortened WAP electric locomotive. -->
+      <g transform="translate(861 150) scale(.66 .64)">
+        <use href="#car" x="-1450"/><use href="#car" x="-1184"/><use href="#car" x="-918"/>
+        <use href="#car" x="-652"/><use href="#car" x="-386"/><use href="#car" x="-120"/>
+      </g>
+      <g stroke="#152b31" stroke-width="4" fill="none">
+        <path d="M959 114L933 88L965 73H978M1003 113L975 91L992 73M948 87L983 91M952 72L1000 73"/>
+        <path d="M1191 99L1214 78H1231M1167 97L1193 79H1227"/>
+      </g>
+      <path fill="#394548" d="M863 136v-14l67-11h36v-10l105-9v10l15-2V88l92-6v13l94-6 31 13 8 19Z"/>
+      <path fill="#a63022" d="M843 132L1242 101L1245 228L843 216Z"/>
+      <path fill="#db4d30" d="M1236 104L1371 115L1396 174V224L1236 230Z"/>
+      <path d="M843 181L1191 171L1218 141H1236V156H1228L1200 189L843 190Z" fill="#f3bf73"/>
+      <path d="M1236 141L1281 190L1389 173L1395 184L1273 205L1236 156Z" fill="#ffdf93"/>
+      <path fill="#708182" d="M839 134L846 120Q851 114 872 113L1236 85Q1296 85 1364 100L1373 115L1236 105Z"/>
+      <path fill="#20333c" d="M857 215L1236 222L1396 213V243L1236 250L859 232Z"/>
+      <path fill="#101d28" d="M843 213L1236 217V226L843 221Z"/>
+      <g fill="url(#screen)" stroke="#682f25" stroke-width="3">
+        <path d="M963 136L1046 131V166L963 169Z"/>
+        <path d="M1055 130L1146 124V162L1055 166Z"/>
+      </g>
+      <g fill="#18333d" stroke="#ffd399" stroke-width="3">
+        <path d="M1177 119L1216 116V149H1177Z"/>
+        <path d="M1250 117L1302 120L1314 158L1250 156Z"/>
+        <path d="M1312 121L1361 125L1377 160L1323 158Z"/>
+      </g>
+      <path d="M1192 120L1178 139V146H1188L1209 118M1272 120L1251 148V155H1267L1294 121M1331 124L1322 135L1328 153L1353 124" fill="#59858d"/>
+      <path d="M1164 110V216M1170 112V210H1220V112M935 129V212M905 131V211M873 133V211" fill="none" stroke="#742719" stroke-width="2"/>
+      <g fill="#172932">
+        <rect x="890" y="145" width="18" height="19"/><rect x="856" y="145" width="19" height="19"/>
+        <rect x="916" y="145" width="13" height="19"/>
+        <circle cx="1259" cy="226" r="10"/><circle cx="1373" cy="220" r="10"/>
+      </g>
+      <text x="1052" y="208" fill="#ffdb98" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="800" letter-spacing="2">भारतीय रेल</text>
+      <text x="1334" y="211" fill="#ffdfae" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800">WAP 4</text>
+      <g fill="#fff5bf" stroke="#1c2931" stroke-width="3">
+        <circle cx="1252" cy="195" r="7"/><circle cx="1381" cy="194" r="7"/>
+        <circle cx="1309" cy="104" r="6"/><circle cx="1322" cy="105" r="6"/>
+      </g>
+      <path d="M0 228H840L1440 248V256H0Z" fill="#101922"/>
+      <g fill="#0b151f" stroke="#354749" stroke-width="2">
+      <circle cx="900" cy="224" r="9"/><circle cx="940" cy="225" r="9"/>
+      <circle cx="1105" cy="230" r="11"/><circle cx="1160" cy="231" r="11"/>
+    </g>
+    <path d="M899 224L942 225M1103 229L1164 231" stroke="#596763" stroke-width="4"/>
+    <path d="M0 232H840L1440 252M0 243H840L1150 255" stroke="#708386" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="sign">
+    <div lang="hi">रेलवे कैलेंडर</div>
+    <h1>Railway Calendar</h1>
+    <i></i><i></i>
+  </div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z M16 8q3 4 0 8 M19 5q6 7 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z M16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="pa" viewBox="0 0 24 24"><path d="M2 9h7l10-5v15L9 14H2Z M5 14l2 6h4l-2-6V9 M22 9v5"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></symbol>
+</svg>
 <main>
-  <header>
-    <div>
-      <h1>CALENDAR ANNOUNCEMENTS</h1>
-      <div class="sub" id="source">Your meetings and events</div>
-    </div>
-    <div id="clock">--:--:--</div>
-  </header>
-
   <div class="bar">
-    <select id="lang" aria-label="Announcement language">
-      <option value="both">Hindi + English</option>
-      <option value="en">English</option>
-      <option value="hi">हिन्दी</option>
-    </select>
-    <button id="mute">Mute</button>
+    <div class="station">
+      <div id="clock" role="timer"></div>
+      <div><strong id="date"></strong><div id="source">Your calendar</div></div>
+    </div>
+    <div class="tools">
+      <div class="setting">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12M8 2v3m4 0q-1 9-9 12m2-9q3 6 7 7m0 7 5-13 5 13m-8-4h6"/></svg>
+        <select id="lang" aria-label="Announcement language">
+          <option value="both">Hindi + English</option>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+      </div>
+      <button id="mute" aria-pressed="false"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Mute</span></button>
+    </div>
   </div>
-
-  <div id="notice" hidden></div>
-  <div class="scroll">
-    <table>
-      <thead><tr><th>TIME</th><th>MEETING / EVENT</th><th>STATUS</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
+  <div id="notice" role="alert" hidden></div>
+  <table aria-label="Calendar departures">
+    <thead><tr><th>Time</th><th>Meeting / Event</th><th>Status</th><th>Platform audio</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
   <div id="empty" hidden></div>
-
-  <h2>ANNOUNCEMENTS</h2>
-  <div id="log"></div>
+  <div class="log-title">
+    <svg aria-hidden="true"><use href="#pa"/></svg><h2>Announcements</h2>
+    <div id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="log" aria-live="polite"></div>
 </main>
-<script>
+<script type="module">
 const $ = id => document.getElementById(id);
-let muted = false;
-let shown = "";
+const stage = new URLSearchParams(location.search).has("stage");
+let station, muted = false, active = null;
+let shownRows, shownLog, request = 0;
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -81,69 +343,159 @@ function el(tag, text, cls) {
   return node;
 }
 
+const digits = n => String(n).padStart(2, "0");
 function when(ts) {
   const d = new Date(ts * 1000);
-  const time = d.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
-  return d.toDateString() === new Date().toDateString() ? time : "Tmrw " + time;
+  return digits(d.getHours()) + ":" + digits(d.getMinutes());
+}
+
+function clock() {
+  const now = new Date();
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(digits).join(":");
+  const display = $("clock");
+  if (display.getAttribute("aria-label") === time) return;
+  display.setAttribute("aria-label", time);
+  display.replaceChildren(...[...time].map(c => el(c === ":" ? "span" : "i", c)));
+  $("date").textContent = now.toLocaleDateString("en-IN", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+}
+clock();
+setInterval(clock, 500);
+
+function error(text) {
+  $("notice").hidden = !text;
+  $("notice").textContent = text || "";
 }
 
 async function post(path, body) {
-  await fetch(path, {method: "POST", headers: {"X-Station": "1"}, body: JSON.stringify(body)});
-  shown = "";
-  load();
+  try {
+    if (station) station.post(path, body);
+    else {
+      const reply = await fetch(path, { method: "POST", headers: { "X-Station": "1" }, body: JSON.stringify(body) });
+      if (!reply.ok) throw new Error();
+    }
+    await load();
+  } catch {
+    error("Couldn’t reach the station. Check that the announcer is running and try again.");
+  }
+}
+
+function setLive(button, live) {
+  const label = live ? "Stop" : "Announce";
+  button.querySelector("use").setAttribute("href", live ? "#stop" : "#pa");
+  button.querySelector("span").textContent = label;
+  button.setAttribute("aria-label", label + " " + button.dataset.title);
+  button.closest("tr").classList.toggle("live", live);
+}
+
+function onAir(id) {
+  active = id;
+  $("wave").classList.toggle("playing", id !== null);
+  document.querySelectorAll(".announce").forEach(button => {
+    setLive(button, id !== null && button.dataset.event === String(id));
+  });
 }
 
 function row(item) {
   const tr = el("tr");
-  const name = el("td", item.name);
-  name.append(el("div", item.calendar, "sub"));
-  tr.append(el("td", when(item.start), "time"), name,
-            el("td", item.status, "status s-" + item.status.replace(" ", "-")));
-  const actions = el("td", undefined, "actions");
+  const time = el("td", when(item.start), "time");
+  const start = new Date(item.start * 1000);
+  if (start.toDateString() !== new Date().toDateString()) {
+    time.append(el("small", start.toLocaleDateString("en-IN", { day:"numeric", month:"short" })));
+  }
+  const name = el("td", item.name, "event");
+  name.append(el("div", item.calendar, "calendar"));
+  const status = el("td");
+  const label = item.status[0] + item.status.slice(1).toLowerCase();
+  status.append(el("span", label, "status s-" + item.status.replace(" ", "-")));
+  tr.append(time, name, status);
+  const cell = el("td");
+  const actions = el("div", undefined, "actions");
   if (item.link) {
     const join = el("a", "Join", "join");
     join.href = item.link;
     join.target = "_blank";
     join.rel = "noreferrer";
-    actions.append(join, " ");
+    actions.append(join);
   }
-  const speak = el("button", "Announce");
-  speak.onclick = () => post("/api/announce", {id: item.id});
+  const speak = el("button", undefined, "announce");
+  speak.dataset.event = item.id;
+  speak.dataset.title = item.name;
+  speak.innerHTML = '<svg aria-hidden="true"><use href="#pa"/></svg><span>Announce</span>';
+  speak.onclick = () => {
+    if (station && active === item.id) station.stop();
+    else post("/api/announce", { id:item.id });
+  };
   actions.append(speak);
-  tr.append(actions);
+  cell.append(actions);
+  tr.append(cell);
+  setLive(speak, active === item.id);
   return tr;
 }
 
-async function load() {
-  let data;
-  try {
-    data = await (await fetch("/api/board")).json();
-  } catch {
-    $("notice").hidden = false;
-    $("notice").textContent = "Announcer is not running.";
-    shown = "";
+function showLog(log) {
+  const key = JSON.stringify([log, muted]);
+  if (key === shownLog) return;
+  shownLog = key;
+  const list = $("log");
+  if (!log.length) {
+    list.textContent = muted ? "Audio is muted. Announce any event to read its transcript." :
+      "Select a loudspeaker to hear your event announced at the station.";
     return;
   }
-  const next = JSON.stringify(data);
-  if (next === shown) return;
-  shown = next;
-  muted = data.muted;
-  $("lang").value = data.lang;
-  $("mute").textContent = muted ? "🔇 Muted (click to unmute)" : "🔊 Mute";
-  $("mute").classList.toggle("on", muted);
-  $("source").textContent = data.demo ? "DEMO MODE: made-up events" : "Your meetings and events" +
-    (data.accounts.length ? " · " + data.accounts.join(", ") : "");
-  $("notice").hidden = !data.error;
-  $("notice").textContent = data.error;
-  $("rows").replaceChildren(...data.events.map(row));
-  $("empty").hidden = data.events.length > 0 || !!data.error;
-  $("empty").textContent = data.loading ? "Reading your calendar…" : "No more meetings or events in the next 36 hours.";
-  $("log").replaceChildren(...data.log.map(entry => el("p", when(entry.at) + "  " + entry.text)));
+  const previous = el("details");
+  previous.append(el("summary", "Earlier announcements"));
+  const entries = [];
+  for (const entry of log) {
+    const line = el("p");
+    line.lang = entry.lang || (/[\u0900-\u097f]/.test(entry.text) ? "hi" : "en");
+    line.append(el("time", when(entry.at)), el("span", entry.text));
+    if (entry.at === log[0].at) entries.push(line);
+    else previous.append(line);
+  }
+  list.replaceChildren(...entries);
+  if (previous.childElementCount > 1) list.append(previous);
+  if (station && entries.at(-1).getBoundingClientRect().bottom > innerHeight) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    entries.at(-1).scrollIntoView({ block:"nearest", behavior:reduce ? "instant" : "smooth" });
+  }
 }
 
-$("lang").onchange = e => post("/api/settings", {lang: e.target.value});
-$("mute").onclick = () => post("/api/settings", {muted: !muted});
-setInterval(() => $("clock").textContent = new Date().toLocaleTimeString([], {hour12: false}), 500);
+async function load() {
+  const id = ++request;
+  let data;
+  try {
+    data = station ? station.board() : await (await fetch("/api/board")).json();
+  } catch {
+    if (id === request) error("Announcer is offline. Start Railway Calendar to reconnect.");
+    return;
+  }
+  if (id !== request) return;
+  error(data.error);
+  muted = data.muted;
+  $("lang").value = data.lang;
+  $("mute").setAttribute("aria-pressed", muted);
+  $("mute").querySelector("span").textContent = muted ? "Unmute" : "Mute";
+  $("mute").querySelector("use").setAttribute("href", muted ? "#silent" : "#speaker");
+  $("source").textContent = data.demo ? "Sample schedule" : data.accounts.join(", ") || "Your calendar";
+  const key = JSON.stringify(data.events);
+  if (key !== shownRows) {
+    shownRows = key;
+    $("rows").replaceChildren(...data.events.map(row));
+  }
+  $("empty").hidden = data.events.length > 0 || !!data.error;
+  $("empty").textContent = data.loading ? "Reading your calendar…" : "No more meetings or events in the next 36 hours.";
+  showLog(data.log);
+}
+
+if (stage) {
+  const font = new FontFace("Station", "url('/kundli/assets/dm-sans.woff2')", { weight:"100 1000" });
+  document.fonts.add(font);
+  font.load().catch(() => {});
+  const { openStation } = await import("/showcase/train.js");
+  station = openStation(onAir);
+}
+$("lang").onchange = e => post("/api/settings", { lang:e.target.value });
+$("mute").onclick = () => post("/api/settings", { muted:!muted });
 setInterval(load, 3000);
 load();
 </script>

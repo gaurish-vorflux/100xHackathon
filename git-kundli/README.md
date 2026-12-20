@@ -7,7 +7,7 @@ npm start      # http://localhost:3000
 npm test
 ```
 
-No dependencies and no build step. "Try with sample data" works offline.
+No dependencies and no build step. "Try a sample match" works offline.
 
 ## Three ways to bring in a person
 
@@ -23,7 +23,7 @@ No dependencies and no build step. "Try with sample data" works offline.
 2. Use `http://localhost:3000` for both URLs and tick **Enable Device Flow**.
 3. `GITHUB_CLIENT_ID=your_id npm start` (or put that line in `.env`). No client secret is needed.
 
-Each person enters a one-time code on github.com, so the second person can approve from their own phone.
+Use Connect next to a developer. Each person enters a one-time code on github.com, so the second person can approve from their own phone.
 
 ### Privacy
 

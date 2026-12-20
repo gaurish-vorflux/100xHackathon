@@ -1,11 +1,31 @@
 const video = document.querySelector('video');
 const status = document.getElementById('status');
+const message = document.getElementById('message');
+const leave = document.getElementById('leave');
+const retry = document.getElementById('retry');
 
-navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } }).then((stream) => {
-  video.srcObject = stream;
-  document.querySelector('[aria-label="Leave call"]').addEventListener('click', () => {
-    stream.getTracks().forEach((track) => track.stop());
-    video.srcObject = null;
-    status.textContent = 'You left the meeting. Reload to rejoin.';
-  });
-}).catch((error) => { status.textContent = `Camera error: ${error.message}`; });
+function finish(text, action) {
+  video.srcObject?.getTracks().forEach(track => track.stop());
+  video.srcObject = null;
+  leave.disabled = true;
+  status.textContent = text;
+  message.hidden = false;
+  retry.textContent = action;
+  retry.hidden = false;
+}
+async function join() {
+  retry.hidden = true;
+  status.textContent = 'Starting your camera…';
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width:1280, height:720 } });
+    await video.play();
+    message.hidden = true;
+    leave.disabled = false;
+  } catch {
+    finish('Camera unavailable. Allow camera access and try again.', 'Retry');
+  }
+}
+leave.onclick = () => finish('You left the meeting.', 'Rejoin');
+retry.onclick = join;
+window.addEventListener('pagehide', () => finish('Camera off', 'Rejoin'));
+join();
