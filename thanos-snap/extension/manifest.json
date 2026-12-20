@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Thanos Snap",
+  "version": "1.0.0",
+  "description": "Snap your fingers in a video call, turn to dust, and leave.",
+  "permissions": ["storage"],
+  "action": { "default_title": "Thanos Snap", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*", "https://*.zoom.us/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://teams.cloud.microsoft/*", "http://localhost/*"],
+      "js": ["vendor/vision_wasm_internal.js", "vendor/vision_bundle.js", "src/gesture.js", "src/effect.js", "src/sites.js", "src/inject.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://meet.google.com/*", "https://*.zoom.us/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://teams.cloud.microsoft/*", "http://localhost/*"],
+      "js": ["src/bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["vendor/vision_wasm_internal.wasm", "models/*"],
+      "matches": ["https://meet.google.com/*", "https://*.zoom.us/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://teams.cloud.microsoft/*", "http://localhost/*"]
+    }
+  ]
+}

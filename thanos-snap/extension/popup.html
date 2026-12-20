@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { width: 260px; margin: 0; padding: 14px; font: 13px system-ui; background: #1d1228; color: #eee; }
+  h1 { margin: 0 0 10px; font-size: 16px; color: #ffd978; }
+  button, select { width: 100%; margin: 4px 0; padding: 8px; font: inherit; border-radius: 8px; border: 0; }
+  button { background: #7b3fb5; color: #fff; cursor: pointer; }
+  label { display: block; margin-top: 8px; }
+  p { color: #b9abc9; margin: 10px 0 0; line-height: 1.5; }
+</style>
+<h1>🫰 Thanos Snap</h1>
+<button data-command="snap">Snap now (Alt+Shift+T)</button>
+<button data-command="capture">Save empty room (Alt+Shift+B)</button>
+<label>After I turn to dust
+  <select id="after">
+    <option value="leave">Leave the meeting</option>
+    <option value="camera-off">Turn my camera off</option>
+    <option value="stay">Stay invisible (snap again to return)</option>
+  </select>
+</label>
+<label><input type="checkbox" id="gesture"> Detect finger snap</label>
+<p>Pinch thumb and middle finger, hold for a moment, then snap, palm towards the camera.</p>
+<script src="popup.js"></script>

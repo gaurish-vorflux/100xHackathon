@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Limbu Mirchi for GitHub",
+  "version": "1.0.0",
+  "description": "Hangs a limbu mirchi on your good repos. No nazar.",
+  "content_scripts": [
+    { "matches": ["https://github.com/*"], "js": ["content.js"] }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["limbu-mirchi.svg"], "matches": ["https://github.com/*"] }
+  ]
+}

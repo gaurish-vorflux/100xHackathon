@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Helixar Workforce 2035",
+  "version": "2.1.0",
+  "description": "A fictional 2035 AI layoff call that plays inside your own Google Meet tab. Nothing is recorded or sent anywhere.",
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["gmail.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

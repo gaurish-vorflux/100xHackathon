@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git Kundli · Guna Milan for developers</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>✦ Git Kundli ✦</h1>
+    <p>Guna Milan for developers. 36 gunas, matched from your commits instead of your birth time.</p>
+  </header>
+
+  <main>
+    <form id="form">
+      <div class="people">
+        <fieldset data-side="a">
+          <legend class="dot-a">Person A</legend>
+          <div class="signed-out">
+            <label>GitHub username
+              <input class="username" type="text" placeholder="e.g. torvalds" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="or">or include private repos</div>
+            <button type="button" class="connect">Connect with GitHub</button>
+            <label class="check"><input type="checkbox" class="private" checked> Include private repos</label>
+            <details>
+              <summary>Use a personal access token</summary>
+              <div class="row">
+                <input class="token" type="password" placeholder="github_pat_…" autocomplete="off" aria-label="Personal access token">
+                <button type="button" class="use-token">Use</button>
+              </div>
+            </details>
+          </div>
+          <div class="signed-in" hidden>
+            <img alt="" width="56" height="56">
+            <div><strong></strong><small></small></div>
+            <button type="button" class="disconnect">Disconnect</button>
+          </div>
+        </fieldset>
+
+        <div class="om" aria-hidden="true">❤</div>
+
+        <fieldset data-side="b">
+          <legend class="dot-b">Person B</legend>
+          <div class="signed-out">
+            <label>GitHub username
+              <input class="username" type="text" placeholder="e.g. gaearon" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="or">or include private repos</div>
+            <button type="button" class="connect">Connect with GitHub</button>
+            <label class="check"><input type="checkbox" class="private" checked> Include private repos</label>
+            <details>
+              <summary>Use a personal access token</summary>
+              <div class="row">
+                <input class="token" type="password" placeholder="github_pat_…" autocomplete="off" aria-label="Personal access token">
+                <button type="button" class="use-token">Use</button>
+              </div>
+            </details>
+          </div>
+          <div class="signed-in" hidden>
+            <img alt="" width="56" height="56">
+            <div><strong></strong><small></small></div>
+            <button type="button" class="disconnect">Disconnect</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="actions">
+        <button id="go" type="submit" class="primary">Match Kundli</button>
+        <button id="demo" type="button">Try with sample data</button>
+      </div>
+      <p id="status" role="status"></p>
+    </form>
+
+    <div id="result" hidden>
+      <section id="hero"></section>
+      <section><h2>Janam Kundli</h2><div id="charts-kundli" class="two"></div></section>
+      <section><h2>Ashtakoot Milan</h2><ul id="kootas"></ul></section>
+      <section><h2>When do you commit?</h2><div id="hours" class="chart"></div></section>
+      <section><h2>Which days?</h2><div id="days" class="chart"></div></section>
+      <section><h2>Language chemistry</h2><div id="languages"></div></section>
+      <section><h2>Doshas and remedies</h2><div id="doshas" class="two"></div></section>
+      <section><h2>All parameters</h2><div id="table" class="scroll"></div></section>
+    </div>
+  </main>
+
+  <footer>For fun only. No relationship, hiring or merge decisions should depend on this.</footer>
+
+  <dialog id="device">
+    <h2><span id="device-who"></span>: connect GitHub</h2>
+    <p>Open GitHub, sign in to <em>your own</em> account and enter this code. A phone or a private window works well for the second person.</p>
+    <p id="device-code"></p>
+    <p><a id="device-link" target="_blank" rel="noopener">Open GitHub ↗</a></p>
+    <p class="muted">Waiting for approval…</p>
+    <form method="dialog"><button>Cancel</button></form>
+  </dialog>
+
+  <dialog id="setup">
+    <h2>One-time setup needed</h2>
+    <p>"Connect with GitHub" needs an OAuth app client ID:</p>
+    <ol>
+      <li>GitHub → Settings → Developer settings → OAuth Apps → New OAuth App.</li>
+      <li>Any name; use <code>http://localhost:3000</code> for both URLs.</li>
+      <li>Tick <strong>Enable Device Flow</strong> and copy the client ID.</li>
+      <li>Restart with <code>GITHUB_CLIENT_ID=your_id npm start</code>.</li>
+    </ol>
+    <p>Usernames and personal access tokens work without this.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <div id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

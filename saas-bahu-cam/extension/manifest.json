@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Saas Bahu Cam",
+  "version": "2.4.0",
+  "description": "Adds a virtual camera with serial drama and meme effects to video calls in Chrome.",
+  "minimum_chrome_version": "119",
+  "content_scripts": [
+    {
+      "matches": ["https://*/*"],
+      "all_frames": true,
+      "match_origin_as_fallback": true,
+      "js": ["drama.js", "facedata.js", "face.js", "effects.js", "engine.js", "ui.js", "inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}

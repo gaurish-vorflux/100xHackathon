@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar Announcements</title>
+<style>
+  :root { --bg:#0b0d10; --panel:#14181e; --line:#252b34; --amber:#ffb000; --text:#e8e6e1; --dim:#8a919c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 "SF Mono",Menlo,monospace; padding:24px; }
+  main { max-width:1000px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;
+           border-bottom:4px solid var(--amber); padding-bottom:12px; }
+  h1 { margin:0; font-size:26px; letter-spacing:4px; color:var(--amber); }
+  .sub { color:var(--dim); font-size:13px; }
+  #clock { font-size:40px; color:var(--amber); font-variant-numeric:tabular-nums; }
+  .bar { display:flex; gap:10px; margin:16px 0; flex-wrap:wrap; }
+  select, button, .join { background:var(--panel); color:var(--text); border:1px solid var(--line);
+           border-radius:4px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; text-decoration:none; }
+  button:hover, .join:hover { border-color:var(--amber); }
+  button.on { background:var(--amber); color:var(--bg); font-weight:bold; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); }
+  th { text-align:left; font-size:12px; letter-spacing:2px; color:var(--dim); font-weight:normal; }
+  th, td { padding:12px; border-bottom:1px solid var(--line); }
+  td.time { color:var(--amber); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  td.actions { white-space:nowrap; text-align:right; }
+  .status { white-space:nowrap; font-weight:bold; }
+  .s-STARTING-SOON { color:#ffd166; animation:blink 1s steps(2,start) infinite; }
+  .s-SOON { color:#7ec8ff; }
+  .s-UPCOMING { color:#5ddb8a; }
+  .s-IN-PROGRESS { color:#ff7b72; }
+  @keyframes blink { 50% { opacity:.35; } }
+  @media (prefers-reduced-motion: reduce) { .s-STARTING-SOON { animation:none; } }
+  #notice { border:1px solid var(--amber); border-radius:4px; padding:12px; margin-bottom:16px; }
+  #empty { padding:32px; text-align:center; color:var(--dim); background:var(--panel); }
+  h2 { font-size:12px; letter-spacing:2px; color:var(--dim); margin:28px 0 8px; font-weight:normal; }
+  #log p { margin:0 0 8px; padding:10px 12px; background:var(--panel); border-left:3px solid var(--amber); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>CALENDAR ANNOUNCEMENTS</h1>
+      <div class="sub" id="source">Your meetings and events</div>
+    </div>
+    <div id="clock">--:--:--</div>
+  </header>
+
+  <div class="bar">
+    <select id="lang" aria-label="Announcement language">
+      <option value="both">Hindi + English</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+    <button id="mute">Mute</button>
+  </div>
+
+  <div id="notice" hidden></div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>TIME</th><th>MEETING / EVENT</th><th>STATUS</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div id="empty" hidden></div>
+
+  <h2>ANNOUNCEMENTS</h2>
+  <div id="log"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let muted = false;
+let shown = "";
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function when(ts) {
+  const d = new Date(ts * 1000);
+  const time = d.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+  return d.toDateString() === new Date().toDateString() ? time : "Tmrw " + time;
+}
+
+async function post(path, body) {
+  await fetch(path, {method: "POST", headers: {"X-Station": "1"}, body: JSON.stringify(body)});
+  shown = "";
+  load();
+}
+
+function row(item) {
+  const tr = el("tr");
+  const name = el("td", item.name);
+  name.append(el("div", item.calendar, "sub"));
+  tr.append(el("td", when(item.start), "time"), name,
+            el("td", item.status, "status s-" + item.status.replace(" ", "-")));
+  const actions = el("td", undefined, "actions");
+  if (item.link) {
+    const join = el("a", "Join", "join");
+    join.href = item.link;
+    join.target = "_blank";
+    join.rel = "noreferrer";
+    actions.append(join, " ");
+  }
+  const speak = el("button", "Announce");
+  speak.onclick = () => post("/api/announce", {id: item.id});
+  actions.append(speak);
+  tr.append(actions);
+  return tr;
+}
+
+async function load() {
+  let data;
+  try {
+    data = await (await fetch("/api/board")).json();
+  } catch {
+    $("notice").hidden = false;
+    $("notice").textContent = "Announcer is not running.";
+    shown = "";
+    return;
+  }
+  const next = JSON.stringify(data);
+  if (next === shown) return;
+  shown = next;
+  muted = data.muted;
+  $("lang").value = data.lang;
+  $("mute").textContent = muted ? "🔇 Muted (click to unmute)" : "🔊 Mute";
+  $("mute").classList.toggle("on", muted);
+  $("source").textContent = data.demo ? "DEMO MODE: made-up events" : "Your meetings and events" +
+    (data.accounts.length ? " · " + data.accounts.join(", ") : "");
+  $("notice").hidden = !data.error;
+  $("notice").textContent = data.error;
+  $("rows").replaceChildren(...data.events.map(row));
+  $("empty").hidden = data.events.length > 0 || !!data.error;
+  $("empty").textContent = data.loading ? "Reading your calendar…" : "No more meetings or events in the next 36 hours.";
+  $("log").replaceChildren(...data.log.map(entry => el("p", when(entry.at) + "  " + entry.text)));
+}
+
+$("lang").onchange = e => post("/api/settings", {lang: e.target.value});
+$("mute").onclick = () => post("/api/settings", {muted: !muted});
+setInterval(() => $("clock").textContent = new Date().toLocaleTimeString([], {hour12: false}), 500);
+setInterval(load, 3000);
+load();
+</script>
+</body>
+</html>
